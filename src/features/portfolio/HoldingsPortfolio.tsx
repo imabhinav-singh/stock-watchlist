@@ -4,6 +4,8 @@ import { useMarketStore } from "../../store/marketStore";
 import { usePortfolioStore } from "../../store/portfolioStore";
 import type { Holding } from "../../types";
 import { formatPrice } from "../../utils";
+import { HoldingsPage } from "../../styles/HoldingsPage";
+
 
 type SortKey = "pnl" | "symbol" | "value";
 
@@ -68,14 +70,14 @@ export function HoldingsPortfolio({ onTrade }: { onTrade: (symbol: string) => vo
   }, [sortKey]);
 
   if (!positions.length) {
-    return <section className="holdings-empty portfolio-panel">
+    return <HoldingsPage><section className="holdings-empty portfolio-panel">
       <div className="empty-state"><div className="empty-icon"><BriefcaseBusiness size={24} /></div>
         <h3>No holdings yet</h3><p>Buy a stock from your watchlist or the live market to see your portfolio here.</p>
       </div>
-    </section>;
+    </section></HoldingsPage>;
   }
 
-  return <>
+  return <HoldingsPage>
     <div className="holdings-summary-grid">
       <div className="holdings-summary-card"><span>Total invested</span><strong>{money(totals.invested)}</strong><small>Cost basis of open positions</small></div>
       <div className="holdings-summary-card"><span>Current value</span><strong>{money(totals.current)}</strong><small>Based on latest simulated prices</small></div>
@@ -98,5 +100,5 @@ export function HoldingsPortfolio({ onTrade }: { onTrade: (symbol: string) => vo
       <div className="holdings-live-footer"><span><i className="tiny-pulse" /> Live simulated prices</span><span>Select a position to open its Buy/Sell ticket</span></div>
     </section>
     <p className="disclaimer page-disclaimer">P&amp;L is unrealized and excludes fees, taxes and slippage. Market data is simulated for demonstration purposes only.</p>
-  </>;
+  </HoldingsPage>;
 }

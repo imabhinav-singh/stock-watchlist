@@ -5,6 +5,7 @@ import { useMarketStore } from "../store/marketStore";
 import { usePortfolioStore } from "../store/portfolioStore";
 import type { TicketSide, TradeOrder } from "../types";
 import { formatPrice } from "../utils";
+import { IconButton } from "../styles/controls";
 
 interface Props {
   symbol: string;
@@ -49,7 +50,7 @@ export function TradingTicket({ symbol, onClose, onSuccess }: Props) {
       <section className="dialog ticket-dialog" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
         <div className="dialog-heading">
           <div><span className="eyebrow">ORDER TICKET · SIMULATED</span><h2 id="ticket-title">Trade {symbol}</h2><p>{stock.name}</p></div>
-          <button className="icon-button" onClick={onClose} aria-label="Close ticket"><X /></button>
+          <IconButton className="icon-button" onClick={onClose} aria-label="Close ticket"><X /></IconButton>
         </div>
         <div className="side-switch">
           <button type="button" className={side === "BUY" ? "buy active" : "buy"} onClick={() => { setSide("BUY"); setError(""); }}><ArrowUpRight size={17} /> Buy</button>

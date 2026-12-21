@@ -6,6 +6,8 @@ import { useMarketStore } from "../../store/marketStore";
 import { useAlertsStore } from "../../store/alertsStore";
 import type { AlertDirection } from "../../types";
 import { formatPrice } from "../../utils";
+import { AlertsPage, AlertToasts } from "../../styles/AlertsPage";
+import { PrimaryButton } from "../../styles/controls";
 
 function parseTargetPrice(value: string): number | null {
   const trimmed = value.trim();
@@ -36,7 +38,7 @@ export function PriceAlerts() {
     setTarget(""); setError("");
   }
 
-  return <>
+  return <AlertsPage>
     <div className="page-heading price-alert-heading">
       <div><div className="eyebrow">MARKET MONITORING</div><h1>Price alerts</h1><p>Get notified when a stock crosses your target price.</p></div>
       <div className="alerts-count"><BellRing size={16}/><span>{activeAlerts.length} active</span></div>
@@ -48,7 +50,7 @@ export function PriceAlerts() {
         <label>Stock<select value={symbol} onChange={(event) => setSymbol(event.target.value)}>{STOCKS.map((stock) => <option key={stock.symbol} value={stock.symbol}>{stock.symbol} · {stock.name}</option>)}</select></label>
         <label>Alert when price goes<select value={direction} onChange={(event) => setDirection(event.target.value as AlertDirection)}><option value="above">Above target</option><option value="below">Below target</option></select></label>
         <label>Target price (₹)<input type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="e.g. 2500.00" value={target} onChange={(event) => { setTarget(event.target.value); setError(""); }} aria-invalid={Boolean(error)}/></label>
-        <button type="submit" className="primary-button"><Plus size={15}/> Set alert</button>
+        <PrimaryButton type="submit" className="primary-button"><Plus size={15}/> Set alert</PrimaryButton>
       </form>
       <div className="alert-current-price">Current {symbol} LTP: <strong>{formatPrice(selectedQuote?.lastPrice ?? 0)}</strong></div>
       {error && <p className="inline-error" role="alert">{error}</p>}
@@ -80,16 +82,16 @@ export function PriceAlerts() {
       </div>
     </section>
     <p className="disclaimer page-disclaimer">Alerts use the app's simulated market feed. A notification is generated once when the LTP crosses the configured target.</p>
-  </>;
+  </AlertsPage>;
 }
 
 export function PriceAlertToasts() {
   const notifications = useAlertsStore((state) => state.notifications);
   const dismiss = useAlertsStore((state) => state.dismissNotification);
   const handleDismiss = useCallback((id: string) => dismiss(id), [dismiss]);
-  return <div className="price-alert-toasts" aria-live="polite" aria-atomic="false">
+  return <AlertToasts className="price-alert-toasts" aria-live="polite" aria-atomic="false">
     {notifications.map((toast) => <Toast key={toast.id} toast={toast} onDismiss={handleDismiss} />)}
-  </div>;
+  </AlertToasts>;
 }
 
 function Toast({ toast, onDismiss }: { toast: { id: string; symbol: string; direction: AlertDirection; targetPricePaise: number; triggeredPricePaise: number }; onDismiss: (id: string) => void }) {

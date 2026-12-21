@@ -53,7 +53,6 @@ npm run preview
 5. Use the keyboard drag handle: focus it, press Space, use arrow keys, press Space to drop, or Escape to cancel.
 6. Click a row and confirm the ticket opens for the selected symbol.
 
-
 ## Feature 2 — Live Prices Mimic
 
 - Live Market page lists all 10 instruments with LTP, absolute change and percentage change.
@@ -72,7 +71,6 @@ npm run preview
 - Wallet balance, holdings and newest-first order history persist in `localStorage` under `marketdesk:portfolio:v1`.
 - Successful orders navigate to a confirmation screen; holdings rows open the same prefilled ticket as watchlist rows.
 - All prices, order values and wallet arithmetic are stored as integer paise to avoid floating-point currency drift.
-
 
 ## Feature 4 — Holdings Portfolio
 
@@ -100,3 +98,18 @@ npm run preview
 4. Reload after an alert triggers; confirm it remains in Triggered alerts and no toast is replayed.
 5. Delete an active alert before its target is crossed; confirm it never appears as triggered.
 6. Try blank, zero, negative, non-numeric and more-than-two-decimal target values; confirm none can be saved.
+
+## Styling architecture
+
+The app uses `styled-components` for style injection. Styles are organized by responsibility under `src/styles/` (`base`, `market`, `trading`, `holdings`, and `alerts`) rather than a single global stylesheet. The existing class-based selectors are preserved during this first migration to avoid changing the UI; new and refactored components can define fully scoped `styled(...)` components alongside their JSX.
+
+## Styling architecture
+
+The UI uses `styled-components` for component-scoped styling:
+
+- `src/styles/GlobalStyle.ts` contains only document-level defaults, CSS variables, font loading, and the reset.
+- `src/styles/AppShell.ts` styles the main application shell and shared workspace layout.
+- `src/styles/MarketPage.ts`, `HoldingsPage.ts`, and `AlertsPage.ts` scope feature-page styles to their respective React components.
+- `src/styles/controls.ts` exports reusable `styled.button` primitives (`PrimaryButton`, `SecondaryButton`, and `IconButton`).
+
+Feature components own their styled wrapper, so feature-specific selectors do not leak into unrelated pages.

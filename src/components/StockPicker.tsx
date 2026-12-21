@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Plus, Search, X } from "lucide-react";
 import { STOCKS } from "../constants/stocks";
+import { SecondaryButton, IconButton } from "../styles/controls";
 
 interface Props {
   existing: string[];
@@ -22,7 +23,7 @@ export function StockPicker({ existing, onAdd, onClose }: Props) {
             <span className="eyebrow">INSTRUMENTS</span>
             <h2 id="picker-title">Add stocks</h2>
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close stock picker"><X /></button>
+          <IconButton className="icon-button" onClick={onClose} aria-label="Close stock picker"><X /></IconButton>
         </div>
         <label className="search-box">
           <Search size={17} />
@@ -45,7 +46,7 @@ export function StockPicker({ existing, onAdd, onClose }: Props) {
           })}
           {filtered.length === 0 && <p className="muted centered">No matching stocks found.</p>}
         </div>
-        <div className="dialog-footer"><span>{existing.length} stocks in this watchlist</span><button className="secondary-button" onClick={onClose}>Done</button></div>
+        <div className="dialog-footer"><span>{existing.length} stocks in this watchlist</span><SecondaryButton className="secondary-button" onClick={onClose}>Done</SecondaryButton></div>
       </section>
     </div>
   );

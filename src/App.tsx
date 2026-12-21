@@ -46,8 +46,9 @@ import { startPriceAlerts } from "./store/alertsStore";
 import { StockPicker } from "./components/StockPicker";
 import { TradingTicket } from "./components/TradingTicket";
 import { STOCKS } from "./constants/stocks";
-// @ts-expect-error CSS is loaded by the bundler and has no TypeScript module declaration.
-import "./styles.css";
+import { GlobalStyle } from "./styles/GlobalStyle";
+import { AppShell } from "./styles/AppShell";
+import { PrimaryButton, SecondaryButton, IconButton } from "./styles/controls";
 
 function MarketSummary() {
   const quotes = useMarketStore((state) => state.quotes);
@@ -150,486 +151,495 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <Activity size={19} />
-          </div>
-          <span>
-            market<span className="brand-light">desk</span>
-          </span>
-        </div>
-        <div className="sidebar-label">WORKSPACE</div>
-        <button
-          className={`nav-item ${page === "watchlists" ? "active" : ""}`}
-          onClick={() => setPage("watchlists")}
-        >
-          <BarChart3 size={17} /> Watchlists
-        </button>
-        <button
-          className={`nav-item ${page === "market" ? "active" : ""}`}
-          onClick={() => setPage("market")}
-        >
-          <Activity size={17} /> Live market
-        </button>
-        <button
-          className={`nav-item ${page === "holdings" ? "active" : ""}`}
-          onClick={() => setPage("holdings")}
-        >
-          <BriefcaseBusiness size={17} /> Holdings
-        </button>
-        <button
-          className={`nav-item ${page === "orders" ? "active" : ""}`}
-          onClick={() => setPage("orders")}
-        >
-          <ClipboardList size={17} /> Order history
-        </button>
-        <button
-          className={`nav-item ${page === "alerts" ? "active" : ""}`}
-          onClick={() => setPage("alerts")}
-        >
-          <BellRing size={17} /> Price alerts
-        </button>
-        <div className="sidebar-bottom">
-          <div className="market-status">
-            <span className="status-dot" />
-            <div>
-              <strong>Market feed active</strong>
-              <small>Simulated · 60 ticks/sec</small>
+    <>
+      <GlobalStyle />
+      <AppShell>
+        <aside className="sidebar">
+          <div className="brand">
+            <div className="brand-mark">
+              <Activity size={19} />
             </div>
-          </div>
-          <div className="profile">
-            <div className="avatar">A</div>
-            <div>
-              <strong>Personal workspace</strong>
-              <small>Demo account</small>
-            </div>
-            <MoreHorizontal size={18} />
-          </div>
-        </div>
-      </aside>
-
-      <section className="main-content">
-        <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <span>/</span>{" "}
-            <strong>
-              {page === "market"
-                ? "Live market"
-                : page === "holdings"
-                  ? "Holdings"
-                  : page === "orders"
-                    ? "Order history"
-                    : page === "alerts"
-                      ? "Price alerts"
-                      : page === "confirmation"
-                        ? "Order confirmation"
-                        : "Watchlists"}
-            </strong>
-          </div>
-          <div className="topbar-right">
-            <span className="market-pill">
-              <span className="status-dot" /> Market simulation
+            <span>
+              market<span className="brand-light">desk</span>
             </span>
-            <div className="top-avatar">A</div>
           </div>
-        </header>
+          <div className="sidebar-label">WORKSPACE</div>
+          <button
+            className={`nav-item ${page === "watchlists" ? "active" : ""}`}
+            onClick={() => setPage("watchlists")}
+          >
+            <BarChart3 size={17} /> Watchlists
+          </button>
+          <button
+            className={`nav-item ${page === "market" ? "active" : ""}`}
+            onClick={() => setPage("market")}
+          >
+            <Activity size={17} /> Live market
+          </button>
+          <button
+            className={`nav-item ${page === "holdings" ? "active" : ""}`}
+            onClick={() => setPage("holdings")}
+          >
+            <BriefcaseBusiness size={17} /> Holdings
+          </button>
+          <button
+            className={`nav-item ${page === "orders" ? "active" : ""}`}
+            onClick={() => setPage("orders")}
+          >
+            <ClipboardList size={17} /> Order history
+          </button>
+          <button
+            className={`nav-item ${page === "alerts" ? "active" : ""}`}
+            onClick={() => setPage("alerts")}
+          >
+            <BellRing size={17} /> Price alerts
+          </button>
+          <div className="sidebar-bottom">
+            <div className="market-status">
+              <span className="status-dot" />
+              <div>
+                <strong>Market feed active</strong>
+                <small>Simulated · 60 ticks/sec</small>
+              </div>
+            </div>
+            <div className="profile">
+              <div className="avatar">A</div>
+              <div>
+                <strong>Personal workspace</strong>
+                <small>Demo account</small>
+              </div>
+              <MoreHorizontal size={18} />
+            </div>
+          </div>
+        </aside>
 
-        <div className="page-content">
-          {page === "alerts" ? (
-            <PriceAlerts />
-          ) : page === "market" ? (
-            <MarketOverview />
-          ) : page === "holdings" ? (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">YOUR PORTFOLIO</div>
-                  <h1>Holdings</h1>
-                  <p>Live performance of your open stock positions.</p>
-                </div>
-              </div>
-              <div className="portfolio-balance">
-                <span>Available wallet balance</span>
-                <strong>{formatPrice(balancePaise)}</strong>
-              </div>
-              <HoldingsPortfolio onTrade={setTicketSymbol} />
-            </>
-          ) : page === "orders" ? (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">ACCOUNT ACTIVITY</div>
-                  <h1>Order history</h1>
-                  <p>Your completed simulated buy and sell orders.</p>
-                </div>
-              </div>
-              <div className="portfolio-balance">
-                <span>Available wallet balance</span>
-                <strong>{formatPrice(balancePaise)}</strong>
-              </div>
-              <section className="portfolio-panel">
-                <div className="portfolio-table-head order-history-head">
-                  <span>ORDER</span>
-                  <span>QUANTITY</span>
-                  <span>EXECUTION PRICE</span>
-                  <span>ORDER VALUE</span>
-                </div>
-                {orders.length ? (
-                  orders.map((order) => (
-                    <div
-                      className="portfolio-row order-history-row"
-                      key={order.id}
-                    >
-                      <div>
-                        <strong>{order.symbol}</strong>
-                        <small
-                          className={
-                            order.side === "BUY" ? "positive" : "negative"
-                          }
-                        >
-                          {order.side} ·{" "}
-                          {new Date(order.createdAt).toLocaleString("en-IN")}
-                        </small>
-                      </div>
-                      <span>{order.quantity}</span>
-                      <span>{formatPrice(order.pricePaise)}</span>
-                      <strong>{formatPrice(order.totalPaise)}</strong>
-                    </div>
-                  ))
-                ) : (
-                  <div className="empty-state">
-                    <div className="empty-icon">
-                      <ClipboardList size={24} />
-                    </div>
-                    <h3>No orders yet</h3>
-                    <p>Your completed orders will appear here, newest first.</p>
+        <section className="main-content">
+          <header className="topbar">
+            <div className="breadcrumb">
+              Workspace <span>/</span>{" "}
+              <strong>
+                {page === "market"
+                  ? "Live market"
+                  : page === "holdings"
+                    ? "Holdings"
+                    : page === "orders"
+                      ? "Order history"
+                      : page === "alerts"
+                        ? "Price alerts"
+                        : page === "confirmation"
+                          ? "Order confirmation"
+                          : "Watchlists"}
+              </strong>
+            </div>
+            <div className="topbar-right">
+              <span className="market-pill">
+                <span className="status-dot" /> Market simulation
+              </span>
+              <div className="top-avatar">A</div>
+            </div>
+          </header>
+
+          <div className="page-content">
+            {page === "alerts" ? (
+              <PriceAlerts />
+            ) : page === "market" ? (
+              <MarketOverview />
+            ) : page === "holdings" ? (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <div className="eyebrow">YOUR PORTFOLIO</div>
+                    <h1>Holdings</h1>
+                    <p>Live performance of your open stock positions.</p>
                   </div>
-                )}
-              </section>
-            </>
-          ) : page === "confirmation" && confirmedOrder ? (
-            <>
-              <section className="confirmation-panel">
-                <div className="confirmation-icon">
-                  <CheckCircle2 size={30} />
                 </div>
-                <div className="eyebrow">ORDER EXECUTED</div>
-                <h1>
-                  {confirmedOrder.side === "BUY" ? "Buy" : "Sell"} order
-                  successful
-                </h1>
-                <p>
-                  Your simulated order has been executed at the latest available
-                  LTP.
-                </p>
-                <div className="confirmation-details">
-                  <span>Order ID</span>
-                  <strong>{confirmedOrder.id.slice(0, 8).toUpperCase()}</strong>
-                  <span>Instrument</span>
-                  <strong>{confirmedOrder.symbol}</strong>
-                  <span>Quantity</span>
-                  <strong>{confirmedOrder.quantity}</strong>
-                  <span>Execution price</span>
-                  <strong>{formatPrice(confirmedOrder.pricePaise)}</strong>
-                  <span>Total value</span>
-                  <strong>{formatPrice(confirmedOrder.totalPaise)}</strong>
-                  <span>Wallet balance</span>
+                <div className="portfolio-balance">
+                  <span>Available wallet balance</span>
                   <strong>{formatPrice(balancePaise)}</strong>
                 </div>
-                <div className="dialog-actions">
-                  <button
-                    className="secondary-button"
-                    onClick={() => setPage("orders")}
-                  >
-                    View order history
-                  </button>
-                  <button
-                    className="primary-button"
-                    onClick={() => setPage("holdings")}
-                  >
-                    View holdings
-                  </button>
-                </div>
-              </section>
-            </>
-          ) : (
-            <>
-              <div className="page-heading">
-                <div>
-                  <div className="eyebrow">YOUR MARKET OVERVIEW</div>
-                  <h1>Watchlists</h1>
-                  <p>Track the stocks that matter to you.</p>
-                </div>
-                <button
-                  className="primary-button"
-                  onClick={() => setNewListOpen(true)}
-                >
-                  <Plus size={17} /> New watchlist
-                </button>
-              </div>
-
-              <div className="summary-grid">
-                <div className="summary-card">
-                  <div className="summary-icon">
-                    <Wallet size={18} />
+                <HoldingsPortfolio onTrade={setTicketSymbol} />
+              </>
+            ) : page === "orders" ? (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <div className="eyebrow">ACCOUNT ACTIVITY</div>
+                    <h1>Order history</h1>
+                    <p>Your completed simulated buy and sell orders.</p>
                   </div>
-                  <span>Tracked instruments</span>
-                  <strong>
-                    {new Set(watchlists.flatMap((w) => w.stocks)).size}
-                    <small> / {STOCKS.length}</small>
-                  </strong>
-                  <p>Across all watchlists</p>
                 </div>
-                <MarketSummary />
-              </div>
-
-              <section className="watchlist-panel">
-                <div className="watchlist-tabs">
-                  <div className="tabs-scroll">
-                    {watchlists.map((list) => (
-                      <button
-                        key={list.id}
-                        className={`watchlist-tab ${list.id === active?.id ? "selected" : ""}`}
-                        onClick={() => setActive(list.id)}
+                <div className="portfolio-balance">
+                  <span>Available wallet balance</span>
+                  <strong>{formatPrice(balancePaise)}</strong>
+                </div>
+                <section className="portfolio-panel">
+                  <div className="portfolio-table-head order-history-head">
+                    <span>ORDER</span>
+                    <span>QUANTITY</span>
+                    <span>EXECUTION PRICE</span>
+                    <span>ORDER VALUE</span>
+                  </div>
+                  {orders.length ? (
+                    orders.map((order) => (
+                      <div
+                        className="portfolio-row order-history-row"
+                        key={order.id}
                       >
-                        {list.name}
-                        <span>{list.stocks.length}</span>
-                      </button>
-                    ))}
+                        <div>
+                          <strong>{order.symbol}</strong>
+                          <small
+                            className={
+                              order.side === "BUY" ? "positive" : "negative"
+                            }
+                          >
+                            {order.side} ·{" "}
+                            {new Date(order.createdAt).toLocaleString("en-IN")}
+                          </small>
+                        </div>
+                        <span>{order.quantity}</span>
+                        <span>{formatPrice(order.pricePaise)}</span>
+                        <strong>{formatPrice(order.totalPaise)}</strong>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="empty-state">
+                      <div className="empty-icon">
+                        <ClipboardList size={24} />
+                      </div>
+                      <h3>No orders yet</h3>
+                      <p>
+                        Your completed orders will appear here, newest first.
+                      </p>
+                    </div>
+                  )}
+                </section>
+              </>
+            ) : page === "confirmation" && confirmedOrder ? (
+              <>
+                <section className="confirmation-panel">
+                  <div className="confirmation-icon">
+                    <CheckCircle2 size={30} />
                   </div>
-                  <button
-                    className="add-tab"
+                  <div className="eyebrow">ORDER EXECUTED</div>
+                  <h1>
+                    {confirmedOrder.side === "BUY" ? "Buy" : "Sell"} order
+                    successful
+                  </h1>
+                  <p>
+                    Your simulated order has been executed at the latest
+                    available LTP.
+                  </p>
+                  <div className="confirmation-details">
+                    <span>Order ID</span>
+                    <strong>
+                      {confirmedOrder.id.slice(0, 8).toUpperCase()}
+                    </strong>
+                    <span>Instrument</span>
+                    <strong>{confirmedOrder.symbol}</strong>
+                    <span>Quantity</span>
+                    <strong>{confirmedOrder.quantity}</strong>
+                    <span>Execution price</span>
+                    <strong>{formatPrice(confirmedOrder.pricePaise)}</strong>
+                    <span>Total value</span>
+                    <strong>{formatPrice(confirmedOrder.totalPaise)}</strong>
+                    <span>Wallet balance</span>
+                    <strong>{formatPrice(balancePaise)}</strong>
+                  </div>
+                  <div className="dialog-actions">
+                    <SecondaryButton
+                      className="secondary-button"
+                      onClick={() => setPage("orders")}
+                    >
+                      View order history
+                    </SecondaryButton>
+                    <PrimaryButton
+                      className="primary-button"
+                      onClick={() => setPage("holdings")}
+                    >
+                      View holdings
+                    </PrimaryButton>
+                  </div>
+                </section>
+              </>
+            ) : (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <div className="eyebrow">YOUR MARKET OVERVIEW</div>
+                    <h1>Watchlists</h1>
+                    <p>Track the stocks that matter to you.</p>
+                  </div>
+                  <PrimaryButton
+                    className="primary-button"
                     onClick={() => setNewListOpen(true)}
-                    aria-label="Create watchlist"
                   >
-                    <Plus size={17} />
-                  </button>
+                    <Plus size={17} /> New watchlist
+                  </PrimaryButton>
                 </div>
 
-                {active && (
-                  <>
-                    <div className="watchlist-toolbar">
-                      <div className="list-title">
-                        {editing ? (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              saveRename();
-                            }}
-                          >
-                            <input
-                              autoFocus
-                              value={nameDraft}
-                              onChange={(e) => setNameDraft(e.target.value)}
-                              onBlur={saveRename}
-                              aria-label="Watchlist name"
-                            />
-                            <button className="text-action" type="submit">
-                              Save
-                            </button>
-                          </form>
-                        ) : (
-                          <>
-                            <h2>{active.name}</h2>
-                            <span>{active.stocks.length} instruments</span>
-                          </>
-                        )}
-                      </div>
-                      <div className="toolbar-actions">
+                <div className="summary-grid">
+                  <div className="summary-card">
+                    <div className="summary-icon">
+                      <Wallet size={18} />
+                    </div>
+                    <span>Tracked instruments</span>
+                    <strong>
+                      {new Set(watchlists.flatMap((w) => w.stocks)).size}
+                      <small> / {STOCKS.length}</small>
+                    </strong>
+                    <p>Across all watchlists</p>
+                  </div>
+                  <MarketSummary />
+                </div>
+
+                <section className="watchlist-panel">
+                  <div className="watchlist-tabs">
+                    <div className="tabs-scroll">
+                      {watchlists.map((list) => (
                         <button
-                          className="secondary-button"
-                          onClick={() => setPickerOpen(true)}
+                          key={list.id}
+                          className={`watchlist-tab ${list.id === active?.id ? "selected" : ""}`}
+                          onClick={() => setActive(list.id)}
                         >
-                          <Plus size={16} /> Add stocks
+                          {list.name}
+                          <span>{list.stocks.length}</span>
                         </button>
-                        <div className="menu-wrap">
-                          <button
-                            className="icon-button"
-                            aria-label="Watchlist options"
-                            onClick={() => setMenuOpen(!menuOpen)}
-                          >
-                            <MoreHorizontal />
-                          </button>
-                          {menuOpen && (
-                            <div className="dropdown-menu">
-                              <button
-                                onClick={() => {
-                                  setNameDraft(active.name);
-                                  setEditing(true);
-                                  setMenuOpen(false);
-                                }}
-                              >
-                                <Pencil size={15} /> Rename watchlist
+                      ))}
+                    </div>
+                    <button
+                      className="add-tab"
+                      onClick={() => setNewListOpen(true)}
+                      aria-label="Create watchlist"
+                    >
+                      <Plus size={17} />
+                    </button>
+                  </div>
+
+                  {active && (
+                    <>
+                      <div className="watchlist-toolbar">
+                        <div className="list-title">
+                          {editing ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                saveRename();
+                              }}
+                            >
+                              <input
+                                autoFocus
+                                value={nameDraft}
+                                onChange={(e) => setNameDraft(e.target.value)}
+                                onBlur={saveRename}
+                                aria-label="Watchlist name"
+                              />
+                              <button className="text-action" type="submit">
+                                Save
                               </button>
-                              <button
-                                className="danger-text"
-                                disabled={watchlists.length === 1}
-                                onClick={() => {
-                                  if (
-                                    window.confirm(`Delete "${active.name}"?`)
-                                  )
-                                    deleteWatchlist(active.id);
-                                  setMenuOpen(false);
-                                }}
-                              >
-                                <Trash2 size={15} /> Delete watchlist
-                              </button>
-                            </div>
+                            </form>
+                          ) : (
+                            <>
+                              <h2>{active.name}</h2>
+                              <span>{active.stocks.length} instruments</span>
+                            </>
                           )}
                         </div>
-                      </div>
-                    </div>
-
-                    <div className="table-head">
-                      <span>INSTRUMENT</span>
-                      <span>LAST PRICE</span>
-                      <span>CHANGE / CHANGE %</span>
-                      <span />
-                    </div>
-                    {active.stocks.length ? (
-                      <DndContext
-                        sensors={sensors}
-                        collisionDetection={closestCenter}
-                        onDragEnd={handleDragEnd}
-                      >
-                        <SortableContext
-                          items={active.stocks}
-                          strategy={verticalListSortingStrategy}
-                        >
-                          <div className="stock-list">
-                            {active.stocks.map((symbol) => (
-                              <WatchlistRow
-                                key={symbol}
-                                symbol={symbol}
-                                onSelect={setTicketSymbol}
-                                onRemove={(s) => removeStock(active.id, s)}
-                              />
-                            ))}
+                        <div className="toolbar-actions">
+                          <SecondaryButton
+                            className="secondary-button"
+                            onClick={() => setPickerOpen(true)}
+                          >
+                            <Plus size={16} /> Add stocks
+                          </SecondaryButton>
+                          <div className="menu-wrap">
+                            <IconButton
+                              className="icon-button"
+                              aria-label="Watchlist options"
+                              onClick={() => setMenuOpen(!menuOpen)}
+                            >
+                              <MoreHorizontal />
+                            </IconButton>
+                            {menuOpen && (
+                              <div className="dropdown-menu">
+                                <button
+                                  onClick={() => {
+                                    setNameDraft(active.name);
+                                    setEditing(true);
+                                    setMenuOpen(false);
+                                  }}
+                                >
+                                  <Pencil size={15} /> Rename watchlist
+                                </button>
+                                <button
+                                  className="danger-text"
+                                  disabled={watchlists.length === 1}
+                                  onClick={() => {
+                                    if (
+                                      window.confirm(`Delete "${active.name}"?`)
+                                    )
+                                      deleteWatchlist(active.id);
+                                    setMenuOpen(false);
+                                  }}
+                                >
+                                  <Trash2 size={15} /> Delete watchlist
+                                </button>
+                              </div>
+                            )}
                           </div>
-                        </SortableContext>
-                      </DndContext>
-                    ) : (
-                      <div className="empty-state">
-                        <div className="empty-icon">
-                          <BarChart3 size={24} />
                         </div>
-                        <h3>Your watchlist is empty</h3>
-                        <p>
-                          Add stocks to start tracking their live simulated
-                          prices.
-                        </p>
-                        <button
-                          className="primary-button"
-                          onClick={() => setPickerOpen(true)}
-                        >
-                          <Plus size={16} /> Add your first stock
-                        </button>
                       </div>
-                    )}
-                    <div className="table-footer">
-                      <span>
-                        <span className="status-dot" /> Prices updating
-                        automatically
-                      </span>
-                      <span>Drag rows to reorder · Select a row to trade</span>
-                    </div>
-                  </>
-                )}
-              </section>
-              <p className="disclaimer page-disclaimer">
-                Market data is simulated for demonstration purposes only. This
-                is not investment advice.
-              </p>
-            </>
-          )}
-        </div>
-      </section>
 
-      <PriceAlertToasts />
-      {pickerOpen && active && (
-        <StockPicker
-          existing={active.stocks}
-          onAdd={(symbol) => addStock(active.id, symbol)}
-          onClose={() => setPickerOpen(false)}
-        />
-      )}
-      {ticketSymbol && (
-        <TradingTicket
-          symbol={ticketSymbol}
-          onClose={() => setTicketSymbol(null)}
-          onSuccess={(order) => {
-            setConfirmedOrder(order);
-            setTicketSymbol(null);
-            setPage("confirmation");
-          }}
-        />
-      )}
-      {newListOpen && (
-        <div
-          className="modal-backdrop"
-          onMouseDown={(e) =>
-            e.target === e.currentTarget && setNewListOpen(false)
-          }
-        >
-          <section
-            className="dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="new-list-title"
+                      <div className="table-head">
+                        <span>INSTRUMENT</span>
+                        <span>LAST PRICE</span>
+                        <span>CHANGE / CHANGE %</span>
+                        <span />
+                      </div>
+                      {active.stocks.length ? (
+                        <DndContext
+                          sensors={sensors}
+                          collisionDetection={closestCenter}
+                          onDragEnd={handleDragEnd}
+                        >
+                          <SortableContext
+                            items={active.stocks}
+                            strategy={verticalListSortingStrategy}
+                          >
+                            <div className="stock-list">
+                              {active.stocks.map((symbol) => (
+                                <WatchlistRow
+                                  key={symbol}
+                                  symbol={symbol}
+                                  onSelect={setTicketSymbol}
+                                  onRemove={(s) => removeStock(active.id, s)}
+                                />
+                              ))}
+                            </div>
+                          </SortableContext>
+                        </DndContext>
+                      ) : (
+                        <div className="empty-state">
+                          <div className="empty-icon">
+                            <BarChart3 size={24} />
+                          </div>
+                          <h3>Your watchlist is empty</h3>
+                          <p>
+                            Add stocks to start tracking their live simulated
+                            prices.
+                          </p>
+                          <PrimaryButton
+                            className="primary-button"
+                            onClick={() => setPickerOpen(true)}
+                          >
+                            <Plus size={16} /> Add your first stock
+                          </PrimaryButton>
+                        </div>
+                      )}
+                      <div className="table-footer">
+                        <span>
+                          <span className="status-dot" /> Prices updating
+                          automatically
+                        </span>
+                        <span>
+                          Drag rows to reorder · Select a row to trade
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </section>
+                <p className="disclaimer page-disclaimer">
+                  Market data is simulated for demonstration purposes only. This
+                  is not investment advice.
+                </p>
+              </>
+            )}
+          </div>
+        </section>
+
+        <PriceAlertToasts />
+        {pickerOpen && active && (
+          <StockPicker
+            existing={active.stocks}
+            onAdd={(symbol) => addStock(active.id, symbol)}
+            onClose={() => setPickerOpen(false)}
+          />
+        )}
+        {ticketSymbol && (
+          <TradingTicket
+            symbol={ticketSymbol}
+            onClose={() => setTicketSymbol(null)}
+            onSuccess={(order) => {
+              setConfirmedOrder(order);
+              setTicketSymbol(null);
+              setPage("confirmation");
+            }}
+          />
+        )}
+        {newListOpen && (
+          <div
+            className="modal-backdrop"
+            onMouseDown={(e) =>
+              e.target === e.currentTarget && setNewListOpen(false)
+            }
           >
-            <div className="dialog-heading">
-              <div>
-                <span className="eyebrow">WORKSPACE</span>
-                <h2 id="new-list-title">Create watchlist</h2>
-              </div>
-              <button
-                className="icon-button"
-                onClick={() => setNewListOpen(false)}
-                aria-label="Close"
-              >
-                <X />
-              </button>
-            </div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                createList();
-              }}
+            <section
+              className="dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="new-list-title"
             >
-              <label className="field-label" htmlFor="watchlist-name">
-                Watchlist name
-              </label>
-              <input
-                id="watchlist-name"
-                className="quantity-input"
-                autoFocus
-                maxLength={40}
-                placeholder="e.g. Long-term picks"
-                value={newListName}
-                onChange={(e) => setNewListName(e.target.value)}
-              />
-              <div className="dialog-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
+              <div className="dialog-heading">
+                <div>
+                  <span className="eyebrow">WORKSPACE</span>
+                  <h2 id="new-list-title">Create watchlist</h2>
+                </div>
+                <IconButton
+                  className="icon-button"
                   onClick={() => setNewListOpen(false)}
+                  aria-label="Close"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="primary-button"
-                  disabled={!newListName.trim()}
-                >
-                  Create watchlist
-                </button>
+                  <X />
+                </IconButton>
               </div>
-            </form>
-          </section>
-        </div>
-      )}
-    </main>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createList();
+                }}
+              >
+                <label className="field-label" htmlFor="watchlist-name">
+                  Watchlist name
+                </label>
+                <input
+                  id="watchlist-name"
+                  className="quantity-input"
+                  autoFocus
+                  maxLength={40}
+                  placeholder="e.g. Long-term picks"
+                  value={newListName}
+                  onChange={(e) => setNewListName(e.target.value)}
+                />
+                <div className="dialog-actions">
+                  <SecondaryButton
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => setNewListOpen(false)}
+                  >
+                    Cancel
+                  </SecondaryButton>
+                  <PrimaryButton
+                    type="submit"
+                    className="primary-button"
+                    disabled={!newListName.trim()}
+                  >
+                    Create watchlist
+                  </PrimaryButton>
+                </div>
+              </form>
+            </section>
+          </div>
+        )}
+      </AppShell>
+    </>
   );
 }
