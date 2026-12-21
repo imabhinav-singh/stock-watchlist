@@ -1,10 +1,10 @@
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { BriefcaseBusiness, ArrowUpDown } from "lucide-react";
-import { useMarketStore } from "../../store/marketStore";
-import { usePortfolioStore } from "../../store/portfolioStore";
-import type { Holding } from "../../types";
-import { formatPrice } from "../../utils";
-import { HoldingsPage } from "../../styles/HoldingsPage";
+import { useMarketStore } from "../store/marketStore";
+import { usePortfolioStore } from "../store/portfolioStore";
+import type { Holding } from "../types";
+import { formatPrice } from "../utils";
+import { HoldingsPage } from "../styles/HoldingsPage";
 
 type SortKey = "pnl" | "symbol" | "value";
 
@@ -53,11 +53,11 @@ const HoldingRow = memo(function HoldingRow({
   );
 });
 
-export function HoldingsPortfolio({
+const HoldingsPortfolio = ({
   onTrade,
 }: {
   onTrade: (symbol: string) => void;
-}) {
+}) => {
   const holdings = usePortfolioStore((state) => state.holdings);
   // The parent observes quote changes for live totals and sorting; memoized rows
   // independently subscribe to only their own symbol's quote.
@@ -102,20 +102,6 @@ export function HoldingsPortfolio({
         return sortDirection === "desc" ? result : -result;
       }),
     [positions, quotes, sortKey, sortDirection],
-  );
-
-  const changeSort = useCallback(
-    (key: SortKey) => {
-      if (sortKey === key)
-        setSortDirection((direction) =>
-          direction === "desc" ? "asc" : "desc",
-        );
-      else {
-        setSortKey(key);
-        setSortDirection(key === "symbol" ? "asc" : "desc");
-      }
-    },
-    [sortKey],
   );
 
   if (!positions.length) {
@@ -222,4 +208,6 @@ export function HoldingsPortfolio({
       </p>
     </HoldingsPage>
   );
-}
+};
+
+export default HoldingsPortfolio;

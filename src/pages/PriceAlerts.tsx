@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { BellRing, Plus, Trash2, CheckCircle2, Clock3 } from "lucide-react";
-import { STOCKS } from "../../constants/stocks";
-import { useMarketStore } from "../../store/marketStore";
-import { useAlertsStore } from "../../store/alertsStore";
-import type { AlertDirection } from "../../types";
-import { formatPrice } from "../../utils";
-import { AlertsPage, AlertToasts } from "../../styles/AlertsPage";
-import { PrimaryButton } from "../../styles/controls";
+import { STOCKS } from "../constants/stocks";
+import { useMarketStore } from "../store/marketStore";
+import { useAlertsStore } from "../store/alertsStore";
+import type { AlertDirection } from "../types";
+import { formatPrice } from "../utils";
+import { AlertsPage } from "../styles/AlertsPage";
+import { PrimaryButton } from "../styles/controls";
 
 function parseTargetPrice(value: string): number | null {
   const trimmed = value.trim();
@@ -16,7 +16,7 @@ function parseTargetPrice(value: string): number | null {
   return Number.isSafeInteger(paise) && paise > 0 ? paise : null;
 }
 
-export function PriceAlerts() {
+const PriceAlerts = () => {
   const alerts = useAlertsStore((state) => state.alerts);
   const addAlert = useAlertsStore((state) => state.addAlert);
   const deleteAlert = useAlertsStore((state) => state.deleteAlert);
@@ -246,60 +246,6 @@ export function PriceAlerts() {
       </p>
     </AlertsPage>
   );
-}
+};
 
-export function PriceAlertToasts() {
-  const notifications = useAlertsStore((state) => state.notifications);
-  const dismiss = useAlertsStore((state) => state.dismissNotification);
-  const handleDismiss = useCallback((id: string) => dismiss(id), [dismiss]);
-  return (
-    <AlertToasts
-      className="price-alert-toasts"
-      aria-live="polite"
-      aria-atomic="false"
-    >
-      {notifications.map((toast) => (
-        <Toast key={toast.id} toast={toast} onDismiss={handleDismiss} />
-      ))}
-    </AlertToasts>
-  );
-}
-
-function Toast({
-  toast,
-  onDismiss,
-}: {
-  toast: {
-    id: string;
-    symbol: string;
-    direction: AlertDirection;
-    targetPricePaise: number;
-    triggeredPricePaise: number;
-  };
-  onDismiss: (id: string) => void;
-}) {
-  useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(toast.id), 6500);
-    return () => window.clearTimeout(timer);
-  }, [onDismiss, toast.id]);
-  return (
-    <div className="price-alert-toast" role="status">
-      <div className="toast-bell">
-        <BellRing size={17} />
-      </div>
-      <div>
-        <strong>{toast.symbol} price alert</strong>
-        <p>
-          Price crossed {toast.direction} {formatPrice(toast.targetPricePaise)}{" "}
-          · LTP {formatPrice(toast.triggeredPricePaise)}
-        </p>
-      </div>
-      <button
-        onClick={() => onDismiss(toast.id)}
-        aria-label="Dismiss notification"
-      >
-        ×
-      </button>
-    </div>
-  );
-}
+export default PriceAlerts;

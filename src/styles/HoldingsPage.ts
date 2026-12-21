@@ -11,28 +11,28 @@ export const HoldingsPage = styled.div`
   }
   .holdings-summary-card {
     min-width: 0;
-    background: var(--panel);
-    border: 1px solid var(--line);
+    background: ${({ theme }) => theme.color.surface};
+    border: 1px solid ${({ theme }) => theme.color.border};
     border-radius: 9px;
     padding: 16px 18px;
   }
   .holdings-summary-card > span {
     display: block;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     font-size: 10px;
   }
   .holdings-summary-card > strong {
     display: block;
     margin-top: 10px;
     font: 700 21px Manrope;
-    color: var(--color-text);
+    color: ${({ theme }) => theme.color.text};
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
   .holdings-summary-card > small {
     display: block;
     margin-top: 5px;
-    color: var(--color-textFaint);
+    color: ${({ theme }) => theme.color.textFaint};
     font-size: 9px;
   }
   .holdings-live-panel {
@@ -44,7 +44,7 @@ export const HoldingsPage = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid ${({ theme }) => theme.color.border};
   }
   .holdings-toolbar > div {
     display: flex;
@@ -53,12 +53,12 @@ export const HoldingsPage = styled.div`
   }
   .holdings-toolbar > div strong {
     font: 600 13px Manrope;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
   }
   .holdings-toolbar > div span {
     font-size: 9px;
-    color: var(--color-textMuted);
-    background: var(--color-surfaceHover);
+    color: ${({ theme }) => theme.color.textMuted};
+    background: ${({ theme }) => theme.color.surfaceHover};
     padding: 4px 7px;
     border-radius: 10px;
   }
@@ -66,39 +66,38 @@ export const HoldingsPage = styled.div`
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     font-size: 10px;
   }
   .holdings-toolbar select {
-    background: var(--color-surfaceInset);
-    border: 1px solid var(--color-borderStrong);
+    background: ${({ theme }) => theme.color.surfaceInset};
+    border: 1px solid ${({ theme }) => theme.color.borderStrong};
     border-radius: 5px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
     padding: 7px 9px;
     font-size: 10px;
   }
   .holdings-sort-direction {
-    border-color: var(--color-borderStrong);
+    border-color: ${({ theme }) => theme.color.borderStrong};
   }
   .holdings-live-head,
   .holding-live-row {
     display: grid;
-    grid-template-columns: minmax(130px, 1.25fr) minmax(100px, 0.8fr) minmax(
-        120px,
-        1fr
-      ) minmax(125px, 1fr) 48px;
+    grid-template-columns:
+      minmax(130px, 1.25fr) minmax(100px, 0.8fr) minmax(120px, 1fr)
+      minmax(125px, 1fr) 48px;
     align-items: center;
     gap: 10px;
     padding: 0 18px;
   }
   .holdings-live-head {
     height: 36px;
-    background: var(--color-surfaceInset);
-    border-bottom: 1px solid var(--line);
+    background: ${({ theme }) => theme.color.surfaceInset};
+    border-bottom: 1px solid ${({ theme }) => theme.color.border};
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.7px;
-    color: var(--color-textSubtle);
+    color: ${({ theme }) => theme.color.textSubtle};
   }
   .holding-live-row {
     width: 100%;
@@ -106,8 +105,8 @@ export const HoldingsPage = styled.div`
     text-align: left;
     background: transparent;
     border: 0;
-    border-bottom: 1px solid var(--color-accentSoft);
-    color: var(--color-textStrong);
+    border-bottom: 1px solid ${({ theme }) => theme.color.accentSoft};
+    color: ${({ theme }) => theme.color.textStrong};
     cursor: pointer;
     font: inherit;
     font-variant-numeric: tabular-nums;
@@ -117,7 +116,7 @@ export const HoldingsPage = styled.div`
   }
   .holding-live-row:hover,
   .holding-live-row:focus-visible {
-    background: var(--color-surfaceHover);
+    background: ${({ theme }) => theme.color.surfaceHover};
     outline: none;
   }
   .holding-instrument,
@@ -129,17 +128,17 @@ export const HoldingsPage = styled.div`
   }
   .holding-instrument strong {
     font-size: 11px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
   }
   .holding-instrument small,
   .holding-pnl small {
     font-size: 9px;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     white-space: nowrap;
   }
   .holding-number {
     font-size: 11px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
   }
   .holding-pnl strong {
     font-size: 11px;
@@ -149,7 +148,7 @@ export const HoldingsPage = styled.div`
   }
   .holding-trade-hint {
     font-size: 9px;
-    color: var(--color-accent);
+    color: ${({ theme }) => theme.color.accent};
     text-align: right;
     opacity: 0;
   }
@@ -163,9 +162,9 @@ export const HoldingsPage = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid ${({ theme }) => theme.color.border};
     font-size: 9px;
-    color: var(--color-textFaint);
+    color: ${({ theme }) => theme.color.textFaint};
   }
   .holdings-live-footer > span:first-child {
     display: flex;

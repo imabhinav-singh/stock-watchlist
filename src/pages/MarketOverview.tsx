@@ -1,15 +1,15 @@
 import { memo } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, Radio } from "lucide-react";
-import { STOCKS, STOCK_BY_SYMBOL } from "../../constants/stocks";
-import { useMarketStore } from "../../store/marketStore";
+import { STOCKS, STOCK_BY_SYMBOL } from "../constants/stocks";
+import { useMarketStore } from "../store/marketStore";
 import {
   calculateChange,
   calculateChangePercent,
   formatChange,
   formatPercent,
   formatPrice,
-} from "../../utils";
-import { MarketPage } from "../../styles/MarketPage";
+} from "../utils";
+import { MarketPage } from "../styles/MarketPage";
 
 const LivePriceRow = memo(function LivePriceRow({
   symbol,
@@ -25,15 +25,17 @@ const LivePriceRow = memo(function LivePriceRow({
   const positive = change >= 0;
 
   return (
-    <div className="market-row">
-      <div className="market-symbol">
-        <span className="symbol-avatar">{symbol.slice(0, 2)}</span>
-        <div>
-          <strong>{symbol}</strong>
-          <small>{stock.name}</small>
+    <tr className="market-row">
+      <td>
+        <div className="market-symbol">
+          <span className="symbol-avatar">{symbol.slice(0, 2)}</span>
+          <div>
+            <strong>{symbol}</strong>
+            <small>{stock.name}</small>
+          </div>
         </div>
-      </div>
-      <div className="market-ltp">
+      </td>
+      <td>
         <strong
           key={`${quote.sequence}-price`}
           className={
@@ -42,8 +44,8 @@ const LivePriceRow = memo(function LivePriceRow({
         >
           {formatPrice(quote.lastPrice)}
         </strong>
-      </div>
-      <div className={`market-change ${positive ? "positive" : "negative"}`}>
+      </td>
+      <td className={`market-change ${positive ? "positive" : "negative"}`}>
         <strong
           key={`${quote.sequence}-change`}
           className={
@@ -52,8 +54,8 @@ const LivePriceRow = memo(function LivePriceRow({
         >
           {formatChange(change)}
         </strong>
-      </div>
-      <div className={`market-percent ${positive ? "positive" : "negative"}`}>
+      </td>
+      <td className={`market-percent ${positive ? "positive" : "negative"}`}>
         <span
           key={`${quote.sequence}-percent`}
           className={
@@ -63,15 +65,17 @@ const LivePriceRow = memo(function LivePriceRow({
           {positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
           {formatPercent(percent)}
         </span>
-      </div>
-      <div className="market-updated">
-        <span className={`tiny-pulse ${quote.direction}`} /> Live
-      </div>
-    </div>
+      </td>
+      <td>
+        <div className="market-updated">
+          <span className={`tiny-pulse ${quote.direction}`} /> Live
+        </div>
+      </td>
+    </tr>
   );
 });
 
-export function MarketOverview() {
+const MarketOverview = () => {
   const feedRate = 60;
   return (
     <MarketPage className="market-overview">
@@ -116,23 +120,42 @@ export function MarketOverview() {
           <small>Integer paise internally</small>
         </div>
       </div>
-      <div className="market-table">
-        <div className="market-table-heading">
-          <span>INSTRUMENT</span>
-          <span>LAST TRADED PRICE</span>
-          <span>CHANGE</span>
-          <span>CHANGE %</span>
-          <span>STATUS</span>
-        </div>
-        {STOCKS.map((stock) => (
-          <LivePriceRow key={stock.symbol} symbol={stock.symbol} />
-        ))}
-        <div className="market-table-footer">
-          <span>
-            <span className="status-dot" /> Streaming simulated quotes
-          </span>
-          <span>Prices are illustrative, not exchange data.</span>
-        </div>
+      <div className="market-table-scroll">
+        <table className="market-table">
+          <colgroup>
+            <col className="instrument-column" />
+            <col className="ltp-column" />
+            <col className="change-column" />
+            <col className="percent-column" />
+            <col className="status-column" />
+          </colgroup>
+          <thead>
+            <tr className="market-table-heading">
+              <th scope="col">INSTRUMENT</th>
+              <th scope="col">LAST TRADED PRICE</th>
+              <th scope="col">CHANGE</th>
+              <th scope="col">CHANGE %</th>
+              <th scope="col">STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STOCKS.map((stock) => (
+              <LivePriceRow key={stock.symbol} symbol={stock.symbol} />
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="market-table-footer">
+              <td colSpan={5}>
+                <div>
+                  <span>
+                    <span className="status-dot" /> Streaming simulated quotes
+                  </span>
+                  <span>Prices are illustrative, not exchange data.</span>
+                </div>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
       <div className="market-note">
         <strong>How the simulation works</strong>
@@ -145,4 +168,6 @@ export function MarketOverview() {
       </div>
     </MarketPage>
   );
-}
+};
+
+export default MarketOverview;

@@ -11,15 +11,15 @@ export const PrimaryButton = styled.button`
   font-size: 12px;
   font-weight: 600;
   transition: background 0.15s ease;
-  background: var(--color-accentStrong);
-  color: var(--color-onPrimary);
+  background: ${({ theme }) => theme.color.accentStrong};
+  color: ${({ theme }) => theme.color.onPrimary};
   &:hover {
-    background: var(--color-accentHover);
+    background: ${({ theme }) => theme.color.accentHover};
   }
 `;
 
 export const SecondaryButton = styled.button`
-  border: 1px solid var(--color-borderStrong);
+  border: 1px solid ${({ theme }) => theme.color.borderStrong};
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
@@ -29,10 +29,10 @@ export const SecondaryButton = styled.button`
   font-size: 12px;
   font-weight: 600;
   transition: background 0.15s ease;
-  background: var(--color-surfaceHover);
-  color: var(--color-textSecondary);
+  background: ${({ theme }) => theme.color.surfaceHover};
+  color: ${({ theme }) => theme.color.textSecondary};
   &:hover {
-    background: var(--color-border);
+    background: ${({ theme }) => theme.color.border};
   }
 `;
 
@@ -44,9 +44,9 @@ export const IconButton = styled.button`
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: var(--color-textMuted);
+  color: ${({ theme }) => theme.color.textMuted};
   &:hover {
-    background: var(--color-accentSoft);
-    color: var(--color-textStrong);
+    background: ${({ theme }) => theme.color.accentSoft};
+    color: ${({ theme }) => theme.color.textStrong};
   }
 `;

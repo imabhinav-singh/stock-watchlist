@@ -8,16 +8,16 @@ export const AlertsPage = styled.div`
     align-items: center;
     gap: 8px;
     padding: 9px 12px;
-    border: 1px solid var(--color-borderStrong);
-    background: var(--color-surfaceRaised);
+    border: 1px solid ${({ theme }) => theme.color.borderStrong};
+    background: ${({ theme }) => theme.color.surfaceRaised};
     border-radius: 7px;
-    color: var(--color-textSecondary);
+    color: ${({ theme }) => theme.color.textSecondary};
     font-size: 10px;
   }
   .alert-create-panel,
   .alert-list-panel {
-    background: var(--panel);
-    border: 1px solid var(--line);
+    background: ${({ theme }) => theme.color.surface};
+    border: 1px solid ${({ theme }) => theme.color.border};
     border-radius: 9px;
   }
   .alert-create-panel {
@@ -36,8 +36,8 @@ export const AlertsPage = styled.div`
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: var(--color-accentSoft);
-    color: var(--color-accent);
+    background: ${({ theme }) => theme.color.accentSoft};
+    color: ${({ theme }) => theme.color.accent};
   }
   .alert-section-title > div:last-child {
     display: flex;
@@ -46,11 +46,11 @@ export const AlertsPage = styled.div`
   }
   .alert-section-title strong {
     font: 600 13px Manrope;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
   }
   .alert-section-title small {
     font-size: 10px;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
   }
   .alert-form {
     display: grid;
@@ -62,7 +62,7 @@ export const AlertsPage = styled.div`
     display: flex;
     flex-direction: column;
     gap: 7px;
-    color: var(--color-feedText);
+    color: ${({ theme }) => theme.color.feedText};
     font-size: 10px;
   }
   .alert-form select,
@@ -71,16 +71,16 @@ export const AlertsPage = styled.div`
     min-width: 0;
     width: 100%;
     padding: 0 10px;
-    background: var(--color-surfaceInset);
-    border: 1px solid var(--color-borderStrong);
+    background: ${({ theme }) => theme.color.surfaceInset};
+    border: 1px solid ${({ theme }) => theme.color.borderStrong};
     border-radius: 6px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
     font-size: 11px;
     outline: none;
   }
   .alert-form select:focus,
   .alert-form input:focus {
-    border-color: var(--color-accent);
+    border-color: ${({ theme }) => theme.color.accent};
   }
   .alert-form button {
     height: 39px;
@@ -88,11 +88,11 @@ export const AlertsPage = styled.div`
   }
   .alert-current-price {
     margin-top: 12px;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     font-size: 10px;
   }
   .alert-current-price strong {
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
     font-variant-numeric: tabular-nums;
   }
   .alert-create-panel .inline-error {
@@ -114,19 +114,19 @@ export const AlertsPage = styled.div`
   }
   .alert-list-heading h2 {
     margin: 0;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
     font: 600 14px Manrope;
   }
   .alert-list-heading > div > span {
     font-size: 9px;
-    color: var(--color-feedText);
-    background: var(--color-accentSoft);
+    color: ${({ theme }) => theme.color.feedText};
+    background: ${({ theme }) => theme.color.accentSoft};
     padding: 4px 7px;
     border-radius: 10px;
   }
   .alert-list-heading > small {
     font-size: 9px;
-    color: var(--color-textFaint);
+    color: ${({ theme }) => theme.color.textFaint};
   }
   .price-alert-row {
     min-height: 72px;
@@ -135,7 +135,7 @@ export const AlertsPage = styled.div`
     align-items: center;
     gap: 13px;
     padding: 10px 16px;
-    border-bottom: 1px solid var(--color-accentSoft);
+    border-bottom: 1px solid ${({ theme }) => theme.color.accentSoft};
   }
   .price-alert-row:last-child {
     border-bottom: 0;
@@ -144,8 +144,8 @@ export const AlertsPage = styled.div`
     width: 31px;
     height: 31px;
     border-radius: 8px;
-    background: var(--color-accentSoft);
-    color: var(--color-textSecondary);
+    background: ${({ theme }) => theme.color.accentSoft};
+    color: ${({ theme }) => theme.color.textSecondary};
     display: grid;
     place-items: center;
     font-size: 10px;
@@ -161,33 +161,33 @@ export const AlertsPage = styled.div`
   }
   .alert-row-main strong {
     font-size: 11px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
   }
   .alert-row-main small,
   .alert-row-target small,
   .alert-row-live small {
     font-size: 9px;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
   }
   .alert-row-target strong,
   .alert-row-live strong {
     font-size: 11px;
-    color: var(--color-textStrong);
+    color: ${({ theme }) => theme.color.textStrong};
     font-variant-numeric: tabular-nums;
   }
   .alert-row-live.above strong {
-    color: var(--color-positiveStrong);
+    color: ${({ theme }) => theme.color.positiveStrong};
   }
   .alert-row-live.below strong {
-    color: var(--color-negativeStrong);
+    color: ${({ theme }) => theme.color.negativeStrong};
   }
   .alert-delete {
     justify-self: end;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
   }
   .alert-delete:hover {
-    color: var(--color-negativeStrong);
-    background: var(--color-negativeSoft);
+    color: ${({ theme }) => theme.color.negativeStrong};
+    background: ${({ theme }) => theme.color.negativeSoft};
   }
   .alert-empty {
     min-height: 140px;
@@ -196,16 +196,16 @@ export const AlertsPage = styled.div`
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: var(--color-textSubtle);
+    color: ${({ theme }) => theme.color.textSubtle};
     text-align: center;
   }
   .alert-empty > svg {
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     margin-bottom: 3px;
   }
   .alert-empty strong {
     font-size: 11px;
-    color: var(--color-textSecondary);
+    color: ${({ theme }) => theme.color.textSecondary};
   }
   .alert-empty span {
     font-size: 9px;
@@ -214,11 +214,11 @@ export const AlertsPage = styled.div`
     margin-bottom: 10px;
   }
   .triggered-mark {
-    background: var(--color-positiveSoft);
-    color: var(--color-positiveStrong);
+    background: ${({ theme }) => theme.color.positiveSoft};
+    color: ${({ theme }) => theme.color.positiveStrong};
   }
   .triggered-row .alert-row-live strong {
-    color: var(--color-positiveStrong);
+    color: ${({ theme }) => theme.color.positiveStrong};
   }
   @media (max-width: 850px) {
     .alert-form {
@@ -272,11 +272,11 @@ export const AlertToasts = styled.div`
     align-items: center;
     gap: 10px;
     padding: 13px;
-    background: var(--color-surfaceHover);
-    border: 1px solid var(--color-borderStrong);
-    border-left: 3px solid var(--color-accent);
+    background: ${({ theme }) => theme.color.surfaceHover};
+    border: 1px solid ${({ theme }) => theme.color.borderStrong};
+    border-left: 3px solid ${({ theme }) => theme.color.accent};
     border-radius: 8px;
-    box-shadow: 0 12px 32px var(--color-shadowStrong);
+    box-shadow: 0 12px 32px ${({ theme }) => theme.color.shadowStrong};
     pointer-events: auto;
     animation: alert-toast-in 0.2s ease-out;
   }
@@ -286,23 +286,23 @@ export const AlertToasts = styled.div`
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: var(--color-borderStrong);
-    color: var(--color-textSecondary);
+    background: ${({ theme }) => theme.color.borderStrong};
+    color: ${({ theme }) => theme.color.textSecondary};
   }
   .price-alert-toast strong {
     font-size: 11px;
-    color: var(--color-text);
+    color: ${({ theme }) => theme.color.text};
   }
   .price-alert-toast p {
     margin: 4px 0 0;
     font-size: 9px;
     line-height: 1.4;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
   }
   .price-alert-toast > button {
     border: 0;
     background: transparent;
-    color: var(--color-textMuted);
+    color: ${({ theme }) => theme.color.textMuted};
     font-size: 19px;
     cursor: pointer;
   }

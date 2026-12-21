@@ -1,6 +1,6 @@
 /** Central design tokens. Update colors here to restyle the whole application. */
 export const theme = {
-  colors: {
+  color: {
     background: "#0b1220",
     surface: "#111b2b",
     surfaceRaised: "#142135",
