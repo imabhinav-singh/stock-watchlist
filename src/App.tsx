@@ -5,6 +5,7 @@ import {
   MoreHorizontal,
   Pencil,
   Trash2,
+  BellRing,
   TrendingUp,
   Wallet,
   X,
@@ -40,6 +41,8 @@ import { formatPrice } from "./utils";
 import { WatchlistRow } from "./components/WatchlistRow";
 import { MarketOverview } from "./features/market/MarketOverview";
 import { HoldingsPortfolio } from "./features/portfolio/HoldingsPortfolio";
+import { PriceAlerts, PriceAlertToasts } from "./features/alerts/PriceAlerts";
+import { startPriceAlerts } from "./store/alertsStore";
 import { StockPicker } from "./components/StockPicker";
 import { TradingTicket } from "./components/TradingTicket";
 import { STOCKS } from "./constants/stocks";
@@ -93,7 +96,7 @@ export default function App() {
   const setActive = useWatchlistStore((s) => s.setActiveWatchlist);
 
   const [page, setPage] = useState<
-    "watchlists" | "market" | "holdings" | "orders" | "confirmation"
+    "watchlists" | "market" | "holdings" | "orders" | "alerts" | "confirmation"
   >("watchlists");
   const [confirmedOrder, setConfirmedOrder] = useState<TradeOrder | null>(null);
   const balancePaise = usePortfolioStore((state) => state.balancePaise);
@@ -110,10 +113,12 @@ export default function App() {
     const stopFeed = startMarketFeed();
     const stopSync = startPersistence();
     const stopPortfolioSync = startPortfolioPersistence();
+    const stopAlerts = startPriceAlerts();
     return () => {
       stopFeed();
       stopSync();
       stopPortfolioSync();
+      stopAlerts();
     };
   }, []);
 
@@ -180,6 +185,12 @@ export default function App() {
         >
           <ClipboardList size={17} /> Order history
         </button>
+        <button
+          className={`nav-item ${page === "alerts" ? "active" : ""}`}
+          onClick={() => setPage("alerts")}
+        >
+          <BellRing size={17} /> Price alerts
+        </button>
         <div className="sidebar-bottom">
           <div className="market-status">
             <span className="status-dot" />
@@ -210,9 +221,11 @@ export default function App() {
                   ? "Holdings"
                   : page === "orders"
                     ? "Order history"
-                    : page === "confirmation"
-                      ? "Order confirmation"
-                      : "Watchlists"}
+                    : page === "alerts"
+                      ? "Price alerts"
+                      : page === "confirmation"
+                        ? "Order confirmation"
+                        : "Watchlists"}
             </strong>
           </div>
           <div className="topbar-right">
@@ -224,7 +237,9 @@ export default function App() {
         </header>
 
         <div className="page-content">
-          {page === "market" ? (
+          {page === "alerts" ? (
+            <PriceAlerts />
+          ) : page === "market" ? (
             <MarketOverview />
           ) : page === "holdings" ? (
             <>
@@ -532,6 +547,7 @@ export default function App() {
         </div>
       </section>
 
+      <PriceAlertToasts />
       {pickerOpen && active && (
         <StockPicker
           existing={active.stocks}

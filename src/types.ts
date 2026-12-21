@@ -52,3 +52,27 @@ export interface PersistedState {
   activeWatchlistId: string;
   watchlists: Watchlist[];
 }
+
+
+export type AlertDirection = "above" | "below";
+export type PriceAlertStatus = "active" | "triggered";
+
+export interface PriceAlert {
+  id: string;
+  symbol: string;
+  targetPricePaise: number;
+  direction: AlertDirection;
+  status: PriceAlertStatus;
+  createdAt: number;
+  triggeredAt?: number;
+  triggeredPricePaise?: number;
+}
+
+export interface AlertToast {
+  id: string;
+  alertId: string;
+  symbol: string;
+  direction: AlertDirection;
+  targetPricePaise: number;
+  triggeredPricePaise: number;
+}

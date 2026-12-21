@@ -82,3 +82,21 @@ npm run preview
 - Each position is a keyboard-accessible button that opens the existing Buy/Sell ticket prefilled for that symbol.
 - Empty state appears when no open positions exist. Holdings continue to use the persisted portfolio store from Feature 3.
 - Individual holding rows are memoized and subscribe only to their own symbol quote; the portfolio container handles aggregate totals and live sorting.
+
+## Feature 5 — Price Alerts
+
+- Create above/below target alerts for any of the ten supported instruments; target prices are validated and stored as integer paise.
+- Alerts evaluate quote transitions from the same centralized `marketStore` fed by the simulated market ticker.
+- A crossing changes an alert from `active` to `triggered` atomically and queues a toast; multiple alerts crossed by the same quote update each receive their own toast.
+- Triggered state, trigger price and timestamp persist under `marketdesk:price-alerts:v1`; transient toast notifications are intentionally not persisted, so reloads never replay a toast.
+- Active and triggered alerts are listed separately and can both be deleted. Deleting an alert also removes any pending toast for it.
+- Each alert is one-shot: it cannot trigger again after crossing, including after a page reload.
+
+### Suggested Feature 5 verification
+
+1. Create an above alert for a stock at a target slightly above its displayed LTP; wait for a toast and confirm it moves to Triggered alerts.
+2. Create a below alert at a target slightly below the displayed LTP; wait for the downward crossing and confirm the same behavior.
+3. Create two targets for the same symbol that can be crossed by one upward/downward quote jump; confirm each toast appears.
+4. Reload after an alert triggers; confirm it remains in Triggered alerts and no toast is replayed.
+5. Delete an active alert before its target is crossed; confirm it never appears as triggered.
+6. Try blank, zero, negative, non-numeric and more-than-two-decimal target values; confirm none can be saved.
