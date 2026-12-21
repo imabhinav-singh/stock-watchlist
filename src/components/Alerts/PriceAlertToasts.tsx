@@ -1,9 +1,14 @@
 import { useCallback, useEffect } from "react";
 import { BellRing } from "lucide-react";
-import { useAlertsStore } from "../store/alertsStore";
-import { AlertToasts } from "../styles/AlertsPage";
-import type { AlertDirection } from "../types";
-import { formatPrice } from "../utils";
+import { useAlertsStore } from "../../store/alertsStore";
+import {
+  AlertToast,
+  AlertToastArea,
+  AlertToastClose,
+  AlertToastIcon,
+} from "./styles";
+import type { AlertDirection } from "../../types";
+import { formatPrice } from "../../utils";
 
 const Toast = ({
   toast,
@@ -23,10 +28,10 @@ const Toast = ({
     return () => window.clearTimeout(timer);
   }, [onDismiss, toast.id]);
   return (
-    <div className="price-alert-toast" role="status">
-      <div className="toast-bell">
+    <AlertToast role="status">
+      <AlertToastIcon>
         <BellRing size={17} />
-      </div>
+      </AlertToastIcon>
       <div>
         <strong>{toast.symbol} price alert</strong>
         <p>
@@ -34,13 +39,13 @@ const Toast = ({
           · LTP {formatPrice(toast.triggeredPricePaise)}
         </p>
       </div>
-      <button
+      <AlertToastClose
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
       >
         ×
-      </button>
-    </div>
+      </AlertToastClose>
+    </AlertToast>
   );
 };
 
@@ -49,15 +54,11 @@ const PriceAlertToasts = () => {
   const dismiss = useAlertsStore((state) => state.dismissNotification);
   const handleDismiss = useCallback((id: string) => dismiss(id), [dismiss]);
   return (
-    <AlertToasts
-      className="price-alert-toasts"
-      aria-live="polite"
-      aria-atomic="false"
-    >
+    <AlertToastArea aria-live="polite" aria-atomic="false">
       {notifications.map((toast) => (
         <Toast key={toast.id} toast={toast} onDismiss={handleDismiss} />
       ))}
-    </AlertToasts>
+    </AlertToastArea>
   );
 };
 

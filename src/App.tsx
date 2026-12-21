@@ -6,12 +6,13 @@ import { startPortfolioPersistence } from "./store/portfolioStore";
 import AppRoutes from "./routes/AppRoutes";
 import { ROUTE_PATHS } from "./routes/paths";
 import { startPriceAlerts } from "./store/alertsStore";
-import { TradingTicket } from "./components/TradingTicket";
+import { TradingTicket } from "./components/TradingTicket/TradingTicket";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { GlobalStyle } from "./styles/GlobalStyle";
 import { AppShell } from "./styles/AppShell";
-import PriceAlertToasts from "./components/PriceAlertToasts";
+import PriceAlertToasts from "./components/Alerts/PriceAlertToasts";
+import { MainContent, PageContent } from "./components/styles";
 
 export default function App() {
   const navigate = useNavigate();
@@ -35,12 +36,12 @@ export default function App() {
       <GlobalStyle />
       <AppShell>
         <Sidebar />
-        <section className="main-content">
+        <MainContent>
           <Header />
-          <div className="page-content">
+          <PageContent>
             <AppRoutes onTrade={setTicketSymbol} />
-          </div>
-        </section>
+          </PageContent>
+        </MainContent>
         <PriceAlertToasts />
         {ticketSymbol && (
           <TradingTicket

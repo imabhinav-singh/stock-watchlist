@@ -2,6 +2,12 @@ import { Activity, TrendingUp, Wallet } from "lucide-react";
 import { STOCKS } from "../../constants/stocks";
 import { useMarketStore } from "../../store/marketStore";
 import { Watchlist } from "../../types";
+import {
+  PerformanceValue,
+  SummaryCard,
+  SummaryGrid,
+  SummaryIcon,
+} from "../styles";
 
 const MarketSummary = () => {
   const quotes = useMarketStore((state) => state.quotes);
@@ -12,48 +18,48 @@ const MarketSummary = () => {
   const losers = values.length - gainers;
   return (
     <>
-      <div className="summary-card">
-        <div className="summary-icon">
+      <SummaryCard>
+        <SummaryIcon>
           <TrendingUp size={18} />
-        </div>
+        </SummaryIcon>
         <span>Advancing stocks</span>
-        <strong className="positive">
+        <PerformanceValue $positive>
           {gainers}
           <small> / {STOCKS.length}</small>
-        </strong>
+        </PerformanceValue>
         <p>Compared with previous close</p>
-      </div>
-      <div className="summary-card">
-        <div className="summary-icon">
+      </SummaryCard>
+      <SummaryCard>
+        <SummaryIcon>
           <Activity size={18} />
-        </div>
+        </SummaryIcon>
         <span>Declining stocks</span>
-        <strong className="negative">
+        <PerformanceValue $positive={false}>
           {losers}
           <small> / {STOCKS.length}</small>
-        </strong>
+        </PerformanceValue>
         <p>Compared with previous close</p>
-      </div>
+      </SummaryCard>
     </>
   );
 };
 
 const Summary = ({ watchlists }: { watchlists: Watchlist[] }) => {
   return (
-    <div className="summary-grid">
-      <div className="summary-card">
-        <div className="summary-icon">
+    <SummaryGrid>
+      <SummaryCard>
+        <SummaryIcon>
           <Wallet size={18} />
-        </div>
+        </SummaryIcon>
         <span>Tracked instruments</span>
         <strong>
           {new Set(watchlists.flatMap((w) => w.stocks)).size}
           <small> / {STOCKS.length}</small>
         </strong>
         <p>Across all watchlists</p>
-      </div>
+      </SummaryCard>
       <MarketSummary />
-    </div>
+    </SummaryGrid>
   );
 };
 

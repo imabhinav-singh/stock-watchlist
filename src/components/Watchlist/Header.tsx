@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { PrimaryButton } from "../../styles/controls";
+import { Eyebrow, PageHeading } from "../styles";
 
 const Header = ({
   openNewWatchlistDialog,
@@ -7,19 +8,16 @@ const Header = ({
   openNewWatchlistDialog: () => void;
 }) => {
   return (
-    <div className="page-heading">
+    <PageHeading>
       <div>
-        <div className="eyebrow">YOUR MARKET OVERVIEW</div>
+        <Eyebrow>YOUR MARKET OVERVIEW</Eyebrow>
         <h1>Watchlists</h1>
         <p>Track the stocks that matter to you.</p>
       </div>
-      <PrimaryButton
-        className="primary-button"
-        onClick={() => openNewWatchlistDialog()}
-      >
+      <PrimaryButton onClick={() => openNewWatchlistDialog()}>
         <Plus size={17} /> New watchlist
       </PrimaryButton>
-    </div>
+    </PageHeading>
   );
 };
 

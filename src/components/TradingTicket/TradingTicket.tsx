@@ -1,11 +1,27 @@
 import { useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, X } from "lucide-react";
-import { STOCK_BY_SYMBOL } from "../constants/stocks";
-import { useMarketStore } from "../store/marketStore";
-import { usePortfolioStore } from "../store/portfolioStore";
-import type { TicketSide, TradeOrder } from "../types";
-import { formatPrice } from "../utils";
-import { IconButton } from "../styles/controls";
+import { STOCK_BY_SYMBOL } from "../../constants/stocks";
+import { useMarketStore } from "../../store/marketStore";
+import { usePortfolioStore } from "../../store/portfolioStore";
+import type { TicketSide, TradeOrder } from "../../types";
+import { formatPrice } from "../../utils";
+import { IconButton } from "../../styles/controls";
+import {
+  SubmitOrderButton,
+  TicketAccountRow,
+  TicketBackdrop,
+  TicketDialog,
+  TicketDisclaimer,
+  TicketError,
+  TicketHeading,
+  TicketLabel,
+  TicketPrice,
+  TicketQuantityInput,
+  TicketSideButton,
+  TicketSideSwitch,
+  TicketTotal,
+} from "./styles";
+import { Eyebrow } from "../styles";
 
 interface Props {
   symbol: string;
@@ -53,62 +69,55 @@ export function TradingTicket({ symbol, onClose, onSuccess }: Props) {
 
   if (!stock || !quote) return null;
   return (
-    <div
-      className="modal-backdrop"
+    <TicketBackdrop
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
-      <section
-        className="dialog ticket-dialog"
+      <TicketDialog
         role="dialog"
         aria-modal="true"
         aria-labelledby="ticket-title"
       >
-        <div className="dialog-heading">
+        <TicketHeading>
           <div>
-            <span className="eyebrow">ORDER TICKET · SIMULATED</span>
+            <Eyebrow>ORDER TICKET · SIMULATED</Eyebrow>
             <h2 id="ticket-title">Trade {symbol}</h2>
             <p>{stock.name}</p>
           </div>
-          <IconButton
-            className="icon-button"
-            onClick={onClose}
-            aria-label="Close ticket"
-          >
+          <IconButton onClick={onClose} aria-label="Close ticket">
             <X />
           </IconButton>
-        </div>
-        <div className="side-switch">
-          <button
+        </TicketHeading>
+        <TicketSideSwitch>
+          <TicketSideButton
             type="button"
-            className={side === "BUY" ? "buy active" : "buy"}
+            $side="BUY"
+            $active={side === "BUY"}
             onClick={() => {
               setSide("BUY");
               setError("");
             }}
           >
             <ArrowUpRight size={17} /> Buy
-          </button>
-          <button
+          </TicketSideButton>
+          <TicketSideButton
             type="button"
-            className={side === "SELL" ? "sell active" : "sell"}
+            $side="SELL"
+            $active={side === "SELL"}
             onClick={() => {
               setSide("SELL");
               setError("");
             }}
           >
             <ArrowDownLeft size={17} /> Sell
-          </button>
-        </div>
-        <div className="ticket-price">
+          </TicketSideButton>
+        </TicketSideSwitch>
+        <TicketPrice>
           <span>Live last traded price</span>
           <strong>{formatPrice(quote.lastPrice)}</strong>
-        </div>
-        <label className="field-label" htmlFor="quantity">
-          Quantity (whole shares)
-        </label>
-        <input
+        </TicketPrice>
+        <TicketLabel htmlFor="quantity">Quantity (whole shares)</TicketLabel>
+        <TicketQuantityInput
           id="quantity"
-          className="quantity-input"
           type="number"
           min="1"
           step="1"
@@ -120,44 +129,40 @@ export function TradingTicket({ symbol, onClose, onSuccess }: Props) {
             setError("");
           }}
         />
-        <div className="ticket-account-row">
+        <TicketAccountRow>
           <span>Available balance</span>
           <strong>{formatPrice(balancePaise)}</strong>
-        </div>
-        <div className="ticket-account-row">
+        </TicketAccountRow>
+        <TicketAccountRow>
           <span>Shares held</span>
           <strong>{holdingQty}</strong>
-        </div>
-        <div className="order-total">
+        </TicketAccountRow>
+        <TicketTotal>
           <span>Estimated order value</span>
           <strong>{formatPrice(estimatedTotal)}</strong>
-        </div>
+        </TicketTotal>
         {side === "BUY" && validQty && estimatedTotal > balancePaise && (
-          <p className="inline-error" role="alert">
+          <TicketError role="alert">
             Insufficient balance. This order exceeds your available balance.
-          </p>
+          </TicketError>
         )}
         {side === "SELL" && validQty && parsedQty > holdingQty && (
-          <p className="inline-error" role="alert">
+          <TicketError role="alert">
             You only hold {holdingQty} {symbol} shares.
-          </p>
+          </TicketError>
         )}
-        {error && (
-          <p className="inline-error" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <TicketError role="alert">{error}</TicketError>}
         {!validQty && quantity !== "" && (
-          <p className="inline-error" role="alert">
+          <TicketError role="alert">
             Enter a whole-number quantity greater than zero.
-          </p>
+          </TicketError>
         )}
-        <p className="disclaimer">
+        <TicketDisclaimer>
           The final order value uses the latest LTP at the instant you submit.
-        </p>
-        <button
+        </TicketDisclaimer>
+        <SubmitOrderButton
           type="button"
-          className={`submit-order ${side.toLowerCase()}`}
+          $side={side}
           disabled={
             !validQty ||
             submitting ||
@@ -167,8 +172,8 @@ export function TradingTicket({ symbol, onClose, onSuccess }: Props) {
           onClick={submit}
         >
           {submitting ? "Placing order…" : `Place ${side.toLowerCase()} order`}
-        </button>
-      </section>
-    </div>
+        </SubmitOrderButton>
+      </TicketDialog>
+    </TicketBackdrop>
   );
 }

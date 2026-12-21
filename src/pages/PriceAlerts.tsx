@@ -6,8 +6,30 @@ import { useMarketStore } from "../store/marketStore";
 import { useAlertsStore } from "../store/alertsStore";
 import type { AlertDirection } from "../types";
 import { formatPrice } from "../utils";
-import { AlertsPage } from "../styles/AlertsPage";
 import { PrimaryButton } from "../styles/controls";
+import {
+  AlertCreateIcon,
+  AlertCreatePanel,
+  AlertCurrentPrice,
+  AlertDeleteButton,
+  AlertDisclaimer,
+  AlertEmpty,
+  AlertForm,
+  AlertInlineError,
+  AlertListHeading,
+  AlertListPanel,
+  AlertListSection,
+  AlertLiveMetric,
+  AlertRow,
+  AlertRowMetric,
+  AlertRowText,
+  AlertSectionTitle,
+  AlertStockMark,
+  AlertsCount,
+  AlertsHeading,
+  AlertsPageRoot,
+} from "../components/Alerts/styles";
+import { Eyebrow } from "../components/styles";
 
 function parseTargetPrice(value: string): number | null {
   const trimmed = value.trim();
@@ -56,30 +78,30 @@ const PriceAlerts = () => {
   }
 
   return (
-    <AlertsPage>
-      <div className="page-heading price-alert-heading">
+    <AlertsPageRoot>
+      <AlertsHeading>
         <div>
-          <div className="eyebrow">MARKET MONITORING</div>
+          <Eyebrow>MARKET MONITORING</Eyebrow>
           <h1>Price alerts</h1>
           <p>Get notified when a stock crosses your target price.</p>
         </div>
-        <div className="alerts-count">
+        <AlertsCount>
           <BellRing size={16} />
           <span>{activeAlerts.length} active</span>
-        </div>
-      </div>
+        </AlertsCount>
+      </AlertsHeading>
 
-      <section className="alert-create-panel">
-        <div className="alert-section-title">
-          <div className="alert-icon">
+      <AlertCreatePanel>
+        <AlertSectionTitle>
+          <AlertCreateIcon>
             <Plus size={17} />
-          </div>
+          </AlertCreateIcon>
           <div>
             <strong>Create an alert</strong>
             <small>Choose a stock, crossing direction and target price.</small>
           </div>
-        </div>
-        <form className="alert-form" onSubmit={submit} noValidate>
+        </AlertSectionTitle>
+        <AlertForm onSubmit={submit} noValidate>
           <label>
             Stock
             <select
@@ -121,99 +143,92 @@ const PriceAlerts = () => {
               aria-invalid={Boolean(error)}
             />
           </label>
-          <PrimaryButton type="submit" className="primary-button">
+          <PrimaryButton type="submit">
             <Plus size={15} /> Set alert
           </PrimaryButton>
-        </form>
-        <div className="alert-current-price">
+        </AlertForm>
+        <AlertCurrentPrice>
           Current {symbol} LTP:{" "}
           <strong>{formatPrice(selectedQuote?.lastPrice ?? 0)}</strong>
-        </div>
-        {error && (
-          <p className="inline-error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
+        </AlertCurrentPrice>
+        {error && <AlertInlineError role="alert">{error}</AlertInlineError>}
+      </AlertCreatePanel>
 
-      <section className="alert-list-section">
-        <div className="alert-list-heading">
+      <AlertListSection>
+        <AlertListHeading>
           <div>
             <h2>Active alerts</h2>
             <span>{activeAlerts.length}</span>
           </div>
           <small>Waiting for a price crossing</small>
-        </div>
-        <div className="alert-list-panel">
+        </AlertListHeading>
+        <AlertListPanel>
           {activeAlerts.length ? (
             activeAlerts.map((alert) => (
-              <div className="price-alert-row" key={alert.id}>
-                <div className="alert-stock-mark">
-                  {alert.symbol.slice(0, 2)}
-                </div>
-                <div className="alert-row-main">
+              <AlertRow key={alert.id}>
+                <AlertStockMark>{alert.symbol.slice(0, 2)}</AlertStockMark>
+                <AlertRowText>
                   <strong>{alert.symbol}</strong>
                   <small>
                     Notify when price moves{" "}
                     {alert.direction === "above" ? "above" : "below"} target
                   </small>
-                </div>
-                <div className="alert-row-target">
+                </AlertRowText>
+                <AlertRowMetric>
                   <small>TARGET PRICE</small>
                   <strong>{formatPrice(alert.targetPricePaise)}</strong>
-                </div>
-                <div className={`alert-row-live ${alert.direction}`}>
+                </AlertRowMetric>
+                <AlertLiveMetric $direction={alert.direction}>
                   <small>LAST PRICE</small>
                   <strong>
                     {formatPrice(quotes[alert.symbol]?.lastPrice ?? 0)}
                   </strong>
-                </div>
-                <button
-                  className="icon-button alert-delete"
+                </AlertLiveMetric>
+                <AlertDeleteButton
                   onClick={() => deleteAlert(alert.id)}
                   aria-label={`Delete ${alert.symbol} alert`}
                 >
                   <Trash2 size={16} />
-                </button>
-              </div>
+                </AlertDeleteButton>
+              </AlertRow>
             ))
           ) : (
-            <div className="alert-empty">
+            <AlertEmpty>
               <BellRing size={22} />
               <strong>No active alerts</strong>
               <span>Create an alert above to monitor a stock price.</span>
-            </div>
+            </AlertEmpty>
           )}
-        </div>
-      </section>
+        </AlertListPanel>
+      </AlertListSection>
 
-      <section className="alert-list-section triggered-section">
-        <div className="alert-list-heading">
+      <AlertListSection>
+        <AlertListHeading>
           <div>
             <h2>Triggered alerts</h2>
             <span>{triggeredAlerts.length}</span>
           </div>
           <small>Already notified · won't trigger again</small>
-        </div>
-        <div className="alert-list-panel">
+        </AlertListHeading>
+        <AlertListPanel>
           {triggeredAlerts.length ? (
             triggeredAlerts.map((alert) => (
-              <div className="price-alert-row triggered-row" key={alert.id}>
-                <div className="alert-stock-mark triggered-mark">
+              <AlertRow $triggered key={alert.id}>
+                <AlertStockMark $triggered>
                   <CheckCircle2 size={16} />
-                </div>
-                <div className="alert-row-main">
+                </AlertStockMark>
+                <AlertRowText>
                   <strong>{alert.symbol}</strong>
                   <small>
                     Crossed {alert.direction === "above" ? "above" : "below"}{" "}
                     {formatPrice(alert.targetPricePaise)}
                   </small>
-                </div>
-                <div className="alert-row-target">
+                </AlertRowText>
+                <AlertRowMetric>
                   <small>TARGET PRICE</small>
                   <strong>{formatPrice(alert.targetPricePaise)}</strong>
-                </div>
-                <div className="alert-row-live">
+                </AlertRowMetric>
+                <AlertLiveMetric $triggered>
                   <small>TRIGGERED AT</small>
                   <strong>{formatPrice(alert.triggeredPricePaise ?? 0)}</strong>
                   <small>
@@ -221,30 +236,29 @@ const PriceAlerts = () => {
                       ? new Date(alert.triggeredAt).toLocaleString("en-IN")
                       : ""}
                   </small>
-                </div>
-                <button
-                  className="icon-button alert-delete"
+                </AlertLiveMetric>
+                <AlertDeleteButton
                   onClick={() => deleteAlert(alert.id)}
                   aria-label={`Delete triggered ${alert.symbol} alert`}
                 >
                   <Trash2 size={16} />
-                </button>
-              </div>
+                </AlertDeleteButton>
+              </AlertRow>
             ))
           ) : (
-            <div className="alert-empty">
+            <AlertEmpty>
               <Clock3 size={22} />
               <strong>No triggered alerts</strong>
               <span>Alerts will move here after their target is crossed.</span>
-            </div>
+            </AlertEmpty>
           )}
-        </div>
-      </section>
-      <p className="disclaimer page-disclaimer">
+        </AlertListPanel>
+      </AlertListSection>
+      <AlertDisclaimer>
         Alerts use the app's simulated market feed. A notification is generated
         once when the LTP crosses the configured target.
-      </p>
-    </AlertsPage>
+      </AlertDisclaimer>
+    </AlertsPageRoot>
   );
 };
 

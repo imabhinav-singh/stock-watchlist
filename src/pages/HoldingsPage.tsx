@@ -1,4 +1,6 @@
-import HoldingsPortfolio from "../components/HoldingsPortfolio";
+import HoldingsPortfolio from "../components/Portfolio/HoldingsPortfolio";
+import { PortfolioBalance } from "../components/Portfolio/styles";
+import { Eyebrow, PageHeading } from "../components/styles";
 import { formatPrice } from "../utils";
 
 const HoldingsPage = ({
@@ -10,17 +12,17 @@ const HoldingsPage = ({
 }) => {
   return (
     <>
-      <div className="page-heading">
+      <PageHeading>
         <div>
-          <div className="eyebrow">YOUR PORTFOLIO</div>
+          <Eyebrow>YOUR PORTFOLIO</Eyebrow>
           <h1>Holdings</h1>
           <p>Live performance of your open stock positions.</p>
         </div>
-      </div>
-      <div className="portfolio-balance">
+      </PageHeading>
+      <PortfolioBalance>
         <span>Available wallet balance</span>
         <strong>{formatPrice(balancePaise)}</strong>
-      </div>
+      </PortfolioBalance>
       <HoldingsPortfolio onTrade={onTrade} />
     </>
   );

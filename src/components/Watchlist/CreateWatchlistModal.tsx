@@ -2,6 +2,13 @@ import { Modal } from "antd";
 import { PrimaryButton, SecondaryButton } from "../../styles/controls";
 import { useState } from "react";
 import { theme } from "../../styles/theme";
+import {
+  DialogActions,
+  DialogFieldLabel,
+  DialogHeading,
+  DialogTextInput,
+} from "../Dialogs/styles";
+import { Eyebrow } from "../styles";
 
 const CreateWatchlistModal = ({
   open,
@@ -23,12 +30,12 @@ const CreateWatchlistModal = ({
       width={420}
       getContainer={false}
       title={
-        <div className="dialog-heading">
+        <DialogHeading>
           <div>
-            <span className="eyebrow">WORKSPACE</span>
+            <Eyebrow>WORKSPACE</Eyebrow>
             <h2 id="new-list-title">Create watchlist</h2>
           </div>
-        </div>
+        </DialogHeading>
       }
       styles={{
         container: {
@@ -54,34 +61,25 @@ const CreateWatchlistModal = ({
           setNewListName("");
         }}
       >
-        <label className="field-label" htmlFor="watchlist-name">
+        <DialogFieldLabel htmlFor="watchlist-name">
           Watchlist name
-        </label>
-        <input
+        </DialogFieldLabel>
+        <DialogTextInput
           id="watchlist-name"
-          className="quantity-input"
           autoFocus
           maxLength={40}
           placeholder="e.g. Long-term picks"
           value={newListName}
           onChange={(e) => setNewListName(e.target.value)}
         />
-        <div className="dialog-actions">
-          <SecondaryButton
-            type="button"
-            className="secondary-button"
-            onClick={onClose}
-          >
+        <DialogActions>
+          <SecondaryButton type="button" onClick={onClose}>
             Cancel
           </SecondaryButton>
-          <PrimaryButton
-            type="submit"
-            className="primary-button"
-            disabled={!newListName.trim()}
-          >
+          <PrimaryButton type="submit" disabled={!newListName.trim()}>
             Create watchlist
           </PrimaryButton>
-        </div>
+        </DialogActions>
       </form>
     </Modal>
   );

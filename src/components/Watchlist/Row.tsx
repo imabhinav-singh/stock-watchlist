@@ -11,6 +11,16 @@ import {
   formatPercent,
   formatPrice,
 } from "../../utils";
+import {
+  StyledDragHandle,
+  StyledInstrumentIdentity,
+  StyledListRow,
+  StyledMobileLabel,
+  StyledMovement,
+  StyledPriceFlash,
+  StyledQuoteCell,
+  StyledRemoveButton,
+} from "./styles";
 
 interface Props {
   symbol: string;
@@ -37,14 +47,13 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
   const positive = change >= 0;
 
   return (
-    <tr
+    <StyledListRow
       ref={setNodeRef}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
         opacity: isDragging ? 0.45 : 1,
       }}
-      className="stock-row"
       role="button"
       tabIndex={0}
       onClick={() => onSelect(symbol)}
@@ -57,61 +66,52 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
       }}
       aria-label={`${symbol}, ${formatPrice(quote.lastPrice)}. Open trading ticket.`}
     >
-      <td className="drag-cell">
-        <button
-          className="drag-handle"
+      <td>
+        <StyledDragHandle
           aria-label={`Reorder ${symbol}`}
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
         >
           <GripVertical size={17} />
-        </button>
+        </StyledDragHandle>
       </td>
       <td>
-        <div className="stock-identity">
+        <StyledInstrumentIdentity>
           <strong>{symbol}</strong>
           <span>{stock.name}</span>
-        </div>
+        </StyledInstrumentIdentity>
       </td>
       <td>
-        <div className="quote-cell price-cell">
-          <strong
+        <StyledQuoteCell>
+          <StyledPriceFlash
             key={`${quote.sequence}-watch-price`}
-            className={
-              quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-            }
+            $direction={quote.direction}
           >
             {formatPrice(quote.lastPrice)}
-          </strong>
-          <span className="mobile-label">Last price</span>
-        </div>
+          </StyledPriceFlash>
+          <StyledMobileLabel>Last price</StyledMobileLabel>
+        </StyledQuoteCell>
       </td>
       <td>
-        <div
-          className={`quote-cell movement ${positive ? "positive" : "negative"}`}
-        >
-          <strong
+        <StyledMovement $positive={positive}>
+          <StyledPriceFlash
             key={`${quote.sequence}-watch-change`}
-            className={
-              quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-            }
+            $direction={quote.direction}
           >
             {formatChange(change)}
-          </strong>
-          <span
+          </StyledPriceFlash>
+          <StyledPriceFlash
             key={`${quote.sequence}-watch-percent`}
-            className={
-              quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-            }
+            as="span"
+            $direction={quote.direction}
           >
             {formatPercent(percent)}
-          </span>
-        </div>
+          </StyledPriceFlash>
+        </StyledMovement>
       </td>
       <td>
-        <button
-          className="icon-button remove-button"
+        <StyledRemoveButton
           aria-label={`Remove ${symbol}`}
           title={`Remove ${symbol}`}
           onClick={(event) => {
@@ -120,9 +120,9 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
           }}
         >
           <X size={16} />
-        </button>
+        </StyledRemoveButton>
       </td>
-    </tr>
+    </StyledListRow>
   );
 }
 

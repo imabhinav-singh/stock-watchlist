@@ -9,7 +9,32 @@ import {
   formatPercent,
   formatPrice,
 } from "../utils";
-import { MarketPage } from "../styles/MarketPage";
+import {
+  FeedIndicator,
+  MarketChangeColumn,
+  MarketDataRow,
+  MarketFooter,
+  MarketInstrumentColumn,
+  MarketNote,
+  MarketPageHeading,
+  MarketPageRoot,
+  MarketPercent,
+  MarketPercentColumn,
+  MarketPrice,
+  MarketPriceColumn,
+  MarketPulse,
+  MarketStatCard,
+  MarketStats,
+  MarketStatusColumn,
+  MarketSymbol,
+  MarketTable,
+  MarketTableHeader,
+  MarketTableScroll,
+  MarketUpdated,
+  PriceFlash,
+  SymbolAvatar,
+} from "../components/Market/StyledComponents";
+import { Eyebrow, StatusDot } from "../components/styles";
 
 const LivePriceRow = memo(function LivePriceRow({
   symbol,
@@ -25,84 +50,92 @@ const LivePriceRow = memo(function LivePriceRow({
   const positive = change >= 0;
 
   return (
-    <tr className="market-row">
+    <MarketDataRow>
       <td>
-        <div className="market-symbol">
-          <span className="symbol-avatar">{symbol.slice(0, 2)}</span>
+        <MarketSymbol>
+          <SymbolAvatar>{symbol.slice(0, 2)}</SymbolAvatar>
           <div>
             <strong>{symbol}</strong>
             <small>{stock.name}</small>
           </div>
-        </div>
+        </MarketSymbol>
       </td>
       <td>
-        <strong
-          key={`${quote.sequence}-price`}
-          className={
-            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-          }
-        >
-          {formatPrice(quote.lastPrice)}
-        </strong>
+        {quote.direction === "flat" ? (
+          <MarketPrice>{formatPrice(quote.lastPrice)}</MarketPrice>
+        ) : (
+          <PriceFlash
+            key={`${quote.sequence}-price`}
+            $direction={quote.direction}
+            $positive={positive}
+            data-direction={quote.direction}
+          >
+            {formatPrice(quote.lastPrice)}
+          </PriceFlash>
+        )}
       </td>
-      <td className={`market-change ${positive ? "positive" : "negative"}`}>
-        <strong
-          key={`${quote.sequence}-change`}
-          className={
-            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-          }
-        >
-          {formatChange(change)}
-        </strong>
+      <td>
+        {quote.direction === "flat" ? (
+          <MarketPrice $positive={positive}>{formatChange(change)}</MarketPrice>
+        ) : (
+          <PriceFlash
+            key={`${quote.sequence}-change`}
+            $direction={quote.direction}
+            $positive={positive}
+            data-direction={quote.direction}
+          >
+            {formatChange(change)}
+          </PriceFlash>
+        )}
       </td>
-      <td className={`market-percent ${positive ? "positive" : "negative"}`}>
-        <span
+      <td>
+        <MarketPercent
           key={`${quote.sequence}-percent`}
-          className={
-            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
-          }
+          $direction={quote.direction}
+          $positive={positive}
+          data-direction={quote.direction}
         >
           {positive ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
           {formatPercent(percent)}
-        </span>
+        </MarketPercent>
       </td>
       <td>
-        <div className="market-updated">
-          <span className={`tiny-pulse ${quote.direction}`} /> Live
-        </div>
+        <MarketUpdated>
+          <MarketPulse $direction={quote.direction} /> Live
+        </MarketUpdated>
       </td>
-    </tr>
+    </MarketDataRow>
   );
 });
 
 const MarketOverview = () => {
   const feedRate = 60;
   return (
-    <MarketPage className="market-overview">
-      <div className="market-page-heading">
+    <MarketPageRoot>
+      <MarketPageHeading>
         <div>
-          <div className="eyebrow">MARKET WATCH</div>
+          <Eyebrow>MARKET WATCH</Eyebrow>
           <h1>Live market</h1>
           <p>Follow simulated price movements across your tracked universe.</p>
         </div>
-        <div className="feed-indicator">
-          <span className="status-dot" />
+        <FeedIndicator>
+          <StatusDot />
           <div>
             <strong>Feed running</strong>
             <small>{feedRate} ticks / second</small>
           </div>
           <Radio size={17} />
-        </div>
-      </div>
-      <div className="market-stats">
-        <div>
+        </FeedIndicator>
+      </MarketPageHeading>
+      <MarketStats>
+        <MarketStatCard>
           <span>
             <Activity size={15} /> Instruments
           </span>
           <strong>10</strong>
           <small>Full market universe</small>
-        </div>
-        <div>
+        </MarketStatCard>
+        <MarketStatCard>
           <span>
             <Radio size={15} /> Update cadence
           </span>
@@ -111,32 +144,32 @@ const MarketOverview = () => {
             <small> tps</small>
           </strong>
           <small>One quote per tick</small>
-        </div>
-        <div>
+        </MarketStatCard>
+        <MarketStatCard>
           <span>
             <ArrowUpRight size={15} /> Price precision
           </span>
           <strong>₹0.01</strong>
           <small>Integer paise internally</small>
-        </div>
-      </div>
-      <div className="market-table-scroll">
-        <table className="market-table">
+        </MarketStatCard>
+      </MarketStats>
+      <MarketTableScroll>
+        <MarketTable>
           <colgroup>
-            <col className="instrument-column" />
-            <col className="ltp-column" />
-            <col className="change-column" />
-            <col className="percent-column" />
-            <col className="status-column" />
+            <MarketInstrumentColumn />
+            <MarketPriceColumn />
+            <MarketChangeColumn />
+            <MarketPercentColumn />
+            <MarketStatusColumn />
           </colgroup>
           <thead>
-            <tr className="market-table-heading">
+            <MarketTableHeader>
               <th scope="col">INSTRUMENT</th>
               <th scope="col">LAST TRADED PRICE</th>
               <th scope="col">CHANGE</th>
               <th scope="col">CHANGE %</th>
               <th scope="col">STATUS</th>
-            </tr>
+            </MarketTableHeader>
           </thead>
           <tbody>
             {STOCKS.map((stock) => (
@@ -144,20 +177,20 @@ const MarketOverview = () => {
             ))}
           </tbody>
           <tfoot>
-            <tr className="market-table-footer">
+            <MarketFooter>
               <td colSpan={5}>
                 <div>
                   <span>
-                    <span className="status-dot" /> Streaming simulated quotes
+                    <StatusDot /> Streaming simulated quotes
                   </span>
                   <span>Prices are illustrative, not exchange data.</span>
                 </div>
               </td>
-            </tr>
+            </MarketFooter>
           </tfoot>
-        </table>
-      </div>
-      <div className="market-note">
+        </MarketTable>
+      </MarketTableScroll>
+      <MarketNote>
         <strong>How the simulation works</strong>
         <p>
           The feed emits 60 ticks per second across the 10-stock universe. Each
@@ -165,8 +198,8 @@ const MarketOverview = () => {
           movement between 0.01% and 0.08%. Only that symbol's quote subscriber
           receives a new quote object.
         </p>
-      </div>
-    </MarketPage>
+      </MarketNote>
+    </MarketPageRoot>
   );
 };
 

@@ -1,6 +1,20 @@
 import { ClipboardList } from "lucide-react";
 import { TradeOrder } from "../types";
 import { formatPrice } from "../utils";
+import {
+  PortfolioBalance,
+  PortfolioColumnHeader,
+  PortfolioDataRow,
+  PortfolioPanel,
+  PortfolioPrimaryCell,
+} from "../components/Portfolio/styles";
+import {
+  EmptyIcon,
+  EmptyState,
+  Eyebrow,
+  PageHeading,
+  PerformanceLabel,
+} from "../components/styles";
 
 const OrdersPage = ({
   balancePaise,
@@ -11,51 +25,49 @@ const OrdersPage = ({
 }) => {
   return (
     <>
-      <div className="page-heading">
+      <PageHeading>
         <div>
-          <div className="eyebrow">ACCOUNT ACTIVITY</div>
+          <Eyebrow>ACCOUNT ACTIVITY</Eyebrow>
           <h1>Order history</h1>
           <p>Your completed simulated buy and sell orders.</p>
         </div>
-      </div>
-      <div className="portfolio-balance">
+      </PageHeading>
+      <PortfolioBalance>
         <span>Available wallet balance</span>
         <strong>{formatPrice(balancePaise)}</strong>
-      </div>
-      <section className="portfolio-panel">
-        <div className="portfolio-table-head order-history-head">
+      </PortfolioBalance>
+      <PortfolioPanel>
+        <PortfolioColumnHeader>
           <span>ORDER</span>
           <span>QUANTITY</span>
           <span>EXECUTION PRICE</span>
           <span>ORDER VALUE</span>
-        </div>
+        </PortfolioColumnHeader>
         {orders.length ? (
           orders.map((order) => (
-            <div className="portfolio-row order-history-row" key={order.id}>
-              <div>
+            <PortfolioDataRow key={order.id}>
+              <PortfolioPrimaryCell>
                 <strong>{order.symbol}</strong>
-                <small
-                  className={order.side === "BUY" ? "positive" : "negative"}
-                >
+                <PerformanceLabel $positive={order.side === "BUY"}>
                   {order.side} ·{" "}
                   {new Date(order.createdAt).toLocaleString("en-IN")}
-                </small>
-              </div>
+                </PerformanceLabel>
+              </PortfolioPrimaryCell>
               <span>{order.quantity}</span>
               <span>{formatPrice(order.pricePaise)}</span>
               <strong>{formatPrice(order.totalPaise)}</strong>
-            </div>
+            </PortfolioDataRow>
           ))
         ) : (
-          <div className="empty-state">
-            <div className="empty-icon">
+          <EmptyState>
+            <EmptyIcon>
               <ClipboardList size={24} />
-            </div>
+            </EmptyIcon>
             <h3>No orders yet</h3>
             <p>Your completed orders will appear here, newest first.</p>
-          </div>
+          </EmptyState>
         )}
-      </section>
+      </PortfolioPanel>
     </>
   );
 };

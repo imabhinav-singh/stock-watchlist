@@ -16,7 +16,8 @@ export const GlobalStyle = createGlobalStyle`
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { min-height: 100%; }
-body { margin: 0; min-width: 320px; background: ${({ theme }) => theme.color.background}; }
+body { margin: 0; min-width: 320px; min-height: 100vh; min-height: 100dvh; background: ${({ theme }) => theme.color.background}; }
+#root { min-height: 100vh; min-height: 100dvh; }
 button, input, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .45; }

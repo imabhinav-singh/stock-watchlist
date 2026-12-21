@@ -4,6 +4,13 @@ import { PrimaryButton, SecondaryButton } from "../styles/controls";
 import { ROUTE_PATHS } from "../routes/paths";
 import { TradeOrder } from "../types";
 import { formatPrice } from "../utils";
+import {
+  ConfirmationDetails,
+  ConfirmationIcon,
+  ConfirmationPanel,
+} from "../components/Portfolio/styles";
+import { DialogActions } from "../components/Dialogs/styles";
+import { Eyebrow } from "../components/styles";
 
 const OrderConfirmation = ({
   order,
@@ -15,26 +22,23 @@ const OrderConfirmation = ({
   const navigate = useNavigate();
   if (!order)
     return (
-      <section className="confirmation-panel">
+      <ConfirmationPanel>
         <h1>Order confirmation unavailable</h1>
         <p>Open your order history to review completed orders.</p>
-        <PrimaryButton
-          className="primary-button"
-          onClick={() => navigate(ROUTE_PATHS.orders)}
-        >
+        <PrimaryButton onClick={() => navigate(ROUTE_PATHS.orders)}>
           View order history
         </PrimaryButton>
-      </section>
+      </ConfirmationPanel>
     );
   return (
-    <section className="confirmation-panel">
-      <div className="confirmation-icon">
+    <ConfirmationPanel>
+      <ConfirmationIcon>
         <CheckCircle2 size={30} />
-      </div>
-      <div className="eyebrow">ORDER EXECUTED</div>
+      </ConfirmationIcon>
+      <Eyebrow>ORDER EXECUTED</Eyebrow>
       <h1>{order.side === "BUY" ? "Buy" : "Sell"} order successful</h1>
       <p>Your simulated order has been executed at the latest available LTP.</p>
-      <div className="confirmation-details">
+      <ConfirmationDetails>
         <span>Order ID</span>
         <strong>{order.id.slice(0, 8).toUpperCase()}</strong>
         <span>Instrument</span>
@@ -47,22 +51,16 @@ const OrderConfirmation = ({
         <strong>{formatPrice(order.totalPaise)}</strong>
         <span>Wallet balance</span>
         <strong>{formatPrice(balancePaise)}</strong>
-      </div>
-      <div className="dialog-actions">
-        <SecondaryButton
-          className="secondary-button"
-          onClick={() => navigate(ROUTE_PATHS.orders)}
-        >
+      </ConfirmationDetails>
+      <DialogActions>
+        <SecondaryButton onClick={() => navigate(ROUTE_PATHS.orders)}>
           View order history
         </SecondaryButton>
-        <PrimaryButton
-          className="primary-button"
-          onClick={() => navigate(ROUTE_PATHS.holdings)}
-        >
+        <PrimaryButton onClick={() => navigate(ROUTE_PATHS.holdings)}>
           View holdings
         </PrimaryButton>
-      </div>
-    </section>
+      </DialogActions>
+    </ConfirmationPanel>
   );
 };
 

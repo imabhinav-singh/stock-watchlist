@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { Modal } from "antd";
 import { Check, Plus, Search } from "lucide-react";
-import { STOCKS } from "../constants/stocks";
-import { SecondaryButton } from "../styles/controls";
-import { theme } from "../styles/theme";
+import { STOCKS } from "../../constants/stocks";
+import { SecondaryButton } from "../../styles/controls";
+import { theme } from "../../styles/theme";
+import { StyledInstrumentIdentity } from "../Watchlist/styles";
+import {
+  DialogFooter,
+  DialogHeading,
+  PickerAddButton,
+  PickerEmpty,
+  PickerItem,
+  PickerList,
+  SearchField,
+} from "./styles";
+import { Eyebrow } from "../styles";
 
 interface Props {
   existing: string[];
@@ -26,12 +37,12 @@ const StockPicker = ({ existing, onAdd, onClose }: Props) => {
       width={460}
       getContainer={false}
       title={
-        <div className="dialog-heading">
+        <DialogHeading>
           <div>
-            <span className="eyebrow">INSTRUMENTS</span>
+            <Eyebrow>INSTRUMENTS</Eyebrow>
             <h2 id="picker-title">Add stocks</h2>
           </div>
-        </div>
+        </DialogHeading>
       }
       styles={{
         mask: { background: theme.color.overlay, backdropFilter: "blur(3px)" },
@@ -51,7 +62,7 @@ const StockPicker = ({ existing, onAdd, onClose }: Props) => {
         close: { color: theme.color.textMuted },
       }}
     >
-      <label className="search-box">
+      <SearchField>
         <Search size={17} />
         <input
           autoFocus
@@ -59,18 +70,18 @@ const StockPicker = ({ existing, onAdd, onClose }: Props) => {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-      </label>
-      <div className="picker-list">
+      </SearchField>
+      <PickerList>
         {filtered.map((stock) => {
           const added = existing.includes(stock.symbol);
           return (
-            <div className="picker-item" key={stock.symbol}>
-              <div className="stock-identity">
+            <PickerItem key={stock.symbol}>
+              <StyledInstrumentIdentity>
                 <strong>{stock.symbol}</strong>
                 <span>{stock.name}</span>
-              </div>
-              <button
-                className={`small-button ${added ? "added" : "primary"}`}
+              </StyledInstrumentIdentity>
+              <PickerAddButton
+                $added={added}
                 disabled={added}
                 onClick={() => onAdd(stock.symbol)}
               >
@@ -83,20 +94,18 @@ const StockPicker = ({ existing, onAdd, onClose }: Props) => {
                     <Plus size={14} /> Add
                   </>
                 )}
-              </button>
-            </div>
+              </PickerAddButton>
+            </PickerItem>
           );
         })}
         {filtered.length === 0 && (
-          <p className="muted centered">No matching stocks found.</p>
+          <PickerEmpty>No matching stocks found.</PickerEmpty>
         )}
-      </div>
-      <div className="dialog-footer">
+      </PickerList>
+      <DialogFooter>
         <span>{existing.length} stocks in this watchlist</span>
-        <SecondaryButton className="secondary-button" onClick={onClose}>
-          Done
-        </SecondaryButton>
-      </div>
+        <SecondaryButton onClick={onClose}>Done</SecondaryButton>
+      </DialogFooter>
     </Modal>
   );
 };

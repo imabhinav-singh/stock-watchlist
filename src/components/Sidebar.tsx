@@ -1,4 +1,3 @@
-import { NavLink } from "react-router-dom";
 import {
   Activity,
   BarChart3,
@@ -8,68 +7,65 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { ROUTE_PATHS } from "../routes/paths";
+import {
+  Avatar,
+  Brand,
+  BrandLight,
+  BrandMark,
+  MarketStatus,
+  NavigationLink,
+  Profile,
+  SidebarBottom,
+  SidebarLabel,
+  SidebarRoot,
+  StatusDot,
+} from "./styles";
 
 const Sidebar = () => {
   return (
-    <aside className="sidebar">
-      <div className="brand">
-        <div className="brand-mark">
+    <SidebarRoot>
+      <Brand>
+        <BrandMark>
           <Activity size={19} />
-        </div>
+        </BrandMark>
         <span>
-          market<span className="brand-light">desk</span>
+          market<BrandLight>desk</BrandLight>
         </span>
-      </div>
-      <div className="sidebar-label">WORKSPACE</div>
-      <NavLink
-        end
-        to={ROUTE_PATHS.watchlists}
-        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-      >
+      </Brand>
+      <SidebarLabel>WORKSPACE</SidebarLabel>
+      <NavigationLink end to={ROUTE_PATHS.watchlists}>
         <BarChart3 size={17} /> Watchlists
-      </NavLink>
-      <NavLink
-        to={ROUTE_PATHS.market}
-        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-      >
+      </NavigationLink>
+      <NavigationLink to={ROUTE_PATHS.market}>
         <Activity size={17} /> Live market
-      </NavLink>
-      <NavLink
-        to={ROUTE_PATHS.holdings}
-        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-      >
+      </NavigationLink>
+      <NavigationLink to={ROUTE_PATHS.holdings}>
         <BriefcaseBusiness size={17} /> Holdings
-      </NavLink>
-      <NavLink
-        to={ROUTE_PATHS.orders}
-        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-      >
+      </NavigationLink>
+      <NavigationLink to={ROUTE_PATHS.orders}>
         <ClipboardList size={17} /> Order history
-      </NavLink>
-      <NavLink
-        to={ROUTE_PATHS.alerts}
-        className={({ isActive }) => `nav-item ${isActive ? "active" : ""}`}
-      >
+      </NavigationLink>
+      <NavigationLink to={ROUTE_PATHS.alerts}>
         <BellRing size={17} /> Price alerts
-      </NavLink>
-      <div className="sidebar-bottom">
-        <div className="market-status">
-          <span className="status-dot" />
+      </NavigationLink>
+      <SidebarBottom>
+        <MarketStatus>
+          <StatusDot />
           <div>
             <strong>Market feed active</strong>
             <small>Simulated · 60 ticks/sec</small>
           </div>
-        </div>
-        <div className="profile">
-          <div className="avatar">A</div>
+        </MarketStatus>
+        <Profile>
+          <Avatar>A</Avatar>
           <div>
             <strong>Personal workspace</strong>
             <small>Demo account</small>
           </div>
           <MoreHorizontal size={18} />
-        </div>
-      </div>
-    </aside>
+        </Profile>
+      </SidebarBottom>
+    </SidebarRoot>
   );
 };
 
