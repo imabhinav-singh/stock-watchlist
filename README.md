@@ -72,3 +72,13 @@ npm run preview
 - Wallet balance, holdings and newest-first order history persist in `localStorage` under `marketdesk:portfolio:v1`.
 - Successful orders navigate to a confirmation screen; holdings rows open the same prefilled ticket as watchlist rows.
 - All prices, order values and wallet arithmetic are stored as integer paise to avoid floating-point currency drift.
+
+
+## Feature 4 — Holdings Portfolio
+
+- Holdings dashboard summarizes total invested cost, current market value, and unrealized P&L in rupees and percent.
+- Positions update from the shared simulated market quote store; the portfolio totals and selected sort order respond to ticks.
+- Sort by P&L (default, descending), symbol, or current value; the direction control toggles ascending/descending.
+- Each position is a keyboard-accessible button that opens the existing Buy/Sell ticket prefilled for that symbol.
+- Empty state appears when no open positions exist. Holdings continue to use the persisted portfolio store from Feature 3.
+- Individual holding rows are memoized and subscribe only to their own symbol quote; the portfolio container handles aggregate totals and live sorting.

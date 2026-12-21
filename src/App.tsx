@@ -39,6 +39,7 @@ import type { TradeOrder } from "./types";
 import { formatPrice } from "./utils";
 import { WatchlistRow } from "./components/WatchlistRow";
 import { MarketOverview } from "./features/market/MarketOverview";
+import { HoldingsPortfolio } from "./features/portfolio/HoldingsPortfolio";
 import { StockPicker } from "./components/StockPicker";
 import { TradingTicket } from "./components/TradingTicket";
 import { STOCKS } from "./constants/stocks";
@@ -96,7 +97,6 @@ export default function App() {
   >("watchlists");
   const [confirmedOrder, setConfirmedOrder] = useState<TradeOrder | null>(null);
   const balancePaise = usePortfolioStore((state) => state.balancePaise);
-  const holdings = usePortfolioStore((state) => state.holdings);
   const orders = usePortfolioStore((state) => state.orders);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [ticketSymbol, setTicketSymbol] = useState<string | null>(null);
@@ -232,57 +232,14 @@ export default function App() {
                 <div>
                   <div className="eyebrow">YOUR PORTFOLIO</div>
                   <h1>Holdings</h1>
-                  <p>Positions created by your simulated trades.</p>
+                  <p>Live performance of your open stock positions.</p>
                 </div>
               </div>
               <div className="portfolio-balance">
                 <span>Available wallet balance</span>
                 <strong>{formatPrice(balancePaise)}</strong>
               </div>
-              <section className="portfolio-panel">
-                <div className="portfolio-table-head">
-                  <span>INSTRUMENT</span>
-                  <span>QUANTITY</span>
-                  <span>AVG. BUY PRICE</span>
-                  <span>ACTION</span>
-                </div>
-                {Object.values(holdings).length ? (
-                  Object.values(holdings)
-                    .sort((a, b) => a.symbol.localeCompare(b.symbol))
-                    .map((holding) => (
-                      <div className="portfolio-row" key={holding.symbol}>
-                        <strong>{holding.symbol}</strong>
-                        <span>{holding.quantity}</span>
-                        <span>{formatPrice(holding.averagePricePaise)}</span>
-                        <button
-                          className="small-button primary"
-                          onClick={() => {
-                            setTicketSymbol(holding.symbol);
-                            setPage("holdings");
-                          }}
-                        >
-                          Trade
-                        </button>
-                      </div>
-                    ))
-                ) : (
-                  <div className="empty-state">
-                    <div className="empty-icon">
-                      <BriefcaseBusiness size={24} />
-                    </div>
-                    <h3>No holdings yet</h3>
-                    <p>
-                      Place a simulated buy order to create your first position.
-                    </p>
-                    <button
-                      className="primary-button"
-                      onClick={() => setPage("watchlists")}
-                    >
-                      Explore watchlists
-                    </button>
-                  </div>
-                )}
-              </section>
+              <HoldingsPortfolio onTrade={setTicketSymbol} />
             </>
           ) : page === "orders" ? (
             <>

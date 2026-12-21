@@ -1385,3 +1385,214 @@ h1 {
     padding: 20px 14px;
   }
 }
+
+/* Feature 4 — live holdings portfolio */
+.holdings-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin: 0 0 20px;
+}
+.holdings-summary-card {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 16px 18px;
+}
+.holdings-summary-card > span {
+  display: block;
+  color: #91a2b7;
+  font-size: 10px;
+}
+.holdings-summary-card > strong {
+  display: block;
+  margin-top: 10px;
+  font: 700 21px Manrope;
+  color: #e8eff8;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.holdings-summary-card > small {
+  display: block;
+  margin-top: 5px;
+  color: #788ba3;
+  font-size: 9px;
+}
+.holdings-live-panel {
+  overflow: hidden;
+}
+.holdings-toolbar {
+  min-height: 62px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.holdings-toolbar > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.holdings-toolbar > div strong {
+  font: 600 13px Manrope;
+  color: #e5edf8;
+}
+.holdings-toolbar > div span {
+  font-size: 9px;
+  color: #8495aa;
+  background: #1a293d;
+  padding: 4px 7px;
+  border-radius: 10px;
+}
+.holdings-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8798ae;
+  font-size: 10px;
+}
+.holdings-toolbar select {
+  background: #0e1929;
+  border: 1px solid #30435b;
+  border-radius: 5px;
+  color: #dce6f3;
+  padding: 7px 9px;
+  font-size: 10px;
+}
+.holdings-sort-direction {
+  border-color: #30435b;
+}
+.holdings-live-head,
+.holding-live-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1.25fr) minmax(100px, 0.8fr) minmax(
+      120px,
+      1fr
+    ) minmax(125px, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+}
+.holdings-live-head {
+  height: 36px;
+  background: #0f1928;
+  border-bottom: 1px solid var(--line);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  color: #71839a;
+}
+.holding-live-row {
+  width: 100%;
+  min-height: 65px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #1e2c3e;
+  color: #dce6f3;
+  cursor: pointer;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.holding-live-row:last-child {
+  border-bottom: 0;
+}
+.holding-live-row:hover,
+.holding-live-row:focus-visible {
+  background: #17263a;
+  outline: none;
+}
+.holding-instrument,
+.holding-pnl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.holding-instrument strong {
+  font-size: 11px;
+  color: #e5edf8;
+}
+.holding-instrument small,
+.holding-pnl small {
+  font-size: 9px;
+  color: #8192a8;
+  white-space: nowrap;
+}
+.holding-number {
+  font-size: 11px;
+  color: #dce6f3;
+}
+.holding-pnl strong {
+  font-size: 11px;
+}
+.holding-pnl small {
+  color: inherit;
+}
+.holding-trade-hint {
+  font-size: 9px;
+  color: #8fb2f5;
+  text-align: right;
+  opacity: 0;
+}
+.holding-live-row:hover .holding-trade-hint,
+.holding-live-row:focus-visible .holding-trade-hint {
+  opacity: 1;
+}
+.holdings-live-footer {
+  height: 39px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  font-size: 9px;
+  color: #788ba1;
+}
+.holdings-live-footer > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.holdings-live-footer .tiny-pulse {
+  display: inline-block;
+}
+.holdings-empty {
+  margin-top: 4px;
+}
+@media (max-width: 700px) {
+  .holdings-summary-grid {
+    gap: 7px;
+  }
+  .holdings-summary-card {
+    padding: 12px 10px;
+  }
+  .holdings-summary-card > strong {
+    font-size: 16px;
+  }
+  .holdings-live-panel {
+    overflow-x: auto;
+  }
+  .holdings-toolbar,
+  .holdings-live-head,
+  .holding-live-row,
+  .holdings-live-footer {
+    min-width: 680px;
+  }
+  .holdings-live-head,
+  .holding-live-row {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .holdings-summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .holdings-summary-card:last-child {
+    grid-column: span 2;
+  }
+}
