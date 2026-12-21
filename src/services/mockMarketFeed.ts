@@ -8,9 +8,9 @@ import type { MarketQuote } from "../types";
  */
 export const MARKET_FEED_CONFIG = {
   ticksPerSecond: 60,
-  minMoveBps: 1,       // 0.01%
-  maxMoveBps: 8,       // 0.08%
-  flashDurationMs: 320
+  minMoveBps: 1, // 0.01%
+  maxMoveBps: 8, // 0.08%
+  flashDurationMs: 320,
 } as const;
 
 let timer: number | undefined;
@@ -27,11 +27,12 @@ function makeTick(symbol: string, now: number): MarketQuote {
   const previous = useMarketStore.getState().quotes[symbol];
   const magnitudeBps = randomInt(
     MARKET_FEED_CONFIG.minMoveBps,
-    MARKET_FEED_CONFIG.maxMoveBps
+    MARKET_FEED_CONFIG.maxMoveBps,
   );
   const sign = Math.random() < 0.5 ? -1 : 1;
   // Integer arithmetic: basis-point movement is rounded to whole paise.
-  const movement = Math.max(1, Math.round(previous.lastPrice * magnitudeBps / 10000)) * sign;
+  const movement =
+    Math.max(1, Math.round((previous.lastPrice * magnitudeBps) / 10000)) * sign;
   const lastPrice = Math.max(1, previous.lastPrice + movement);
 
   return {
@@ -39,7 +40,7 @@ function makeTick(symbol: string, now: number): MarketQuote {
     lastPrice,
     updatedAt: now,
     direction: lastPrice > previous.lastPrice ? "up" : "down",
-    sequence: ++sequence
+    sequence: ++sequence,
   };
 }
 
@@ -51,7 +52,9 @@ export function tickMarket(): void {
   useMarketStore.getState().updateQuote(makeTick(stock.symbol, now));
 }
 
-export function startMarketFeed(ticksPerSecond = MARKET_FEED_CONFIG.ticksPerSecond): () => void {
+export function startMarketFeed(
+  ticksPerSecond = MARKET_FEED_CONFIG.ticksPerSecond,
+): () => void {
   if (timer !== undefined) return stopMarketFeed;
   const safeRate = Math.max(1, Math.min(120, Math.floor(ticksPerSecond)));
   const intervalMs = 1000 / safeRate;
@@ -66,7 +69,7 @@ export function startMarketFeed(ticksPerSecond = MARKET_FEED_CONFIG.ticksPerSeco
     const elapsed = Date.now() - lastTickAt;
     const missedTicks = Math.min(
       safeRate * 5,
-      Math.floor(elapsed / intervalMs)
+      Math.floor(elapsed / intervalMs),
     );
     for (let i = 0; i < missedTicks; i += 1) tickMarket();
   };

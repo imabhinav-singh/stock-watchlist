@@ -1,15 +1,21 @@
 export function formatPrice(paise: number): string {
   return `₹${(paise / 100).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
+    maximumFractionDigits: 2,
   })}`;
 }
 
-export function calculateChange(lastPrice: number, previousClose: number): number {
+export function calculateChange(
+  lastPrice: number,
+  previousClose: number,
+): number {
   return lastPrice - previousClose;
 }
 
-export function calculateChangePercent(lastPrice: number, previousClose: number): number {
+export function calculateChangePercent(
+  lastPrice: number,
+  previousClose: number,
+): number {
   if (previousClose <= 0) return 0;
   return ((lastPrice - previousClose) / previousClose) * 100;
 }

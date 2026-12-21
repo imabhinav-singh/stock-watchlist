@@ -13,7 +13,7 @@ function snapshot(): PersistedState {
     version: 1,
     revision: state.revision,
     activeWatchlistId: state.activeWatchlistId,
-    watchlists: state.watchlists
+    watchlists: state.watchlists,
   };
 }
 
@@ -21,7 +21,8 @@ export function startPersistence(): () => void {
   if (unsubscribe) return stopPersistence;
 
   try {
-    channel = "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
+    channel =
+      "BroadcastChannel" in window ? new BroadcastChannel(CHANNEL_NAME) : null;
   } catch {
     channel = null;
   }
@@ -31,7 +32,7 @@ export function startPersistence(): () => void {
       version: 1,
       revision: state.revision,
       activeWatchlistId: state.activeWatchlistId,
-      watchlists: state.watchlists
+      watchlists: state.watchlists,
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -46,7 +47,10 @@ export function startPersistence(): () => void {
 
   if (channel) {
     channel.onmessage = (event: MessageEvent) => {
-      const message = event.data as { sourceTabId?: string; state?: PersistedState };
+      const message = event.data as {
+        sourceTabId?: string;
+        state?: PersistedState;
+      };
       if (message.sourceTabId !== tabId && message.state) {
         useWatchlistStore.getState().replaceFromRemote(message.state);
       }
@@ -66,7 +70,8 @@ export function startPersistence(): () => void {
 
   // Seed storage on first run.
   try {
-    if (!localStorage.getItem(STORAGE_KEY)) localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
+    if (!localStorage.getItem(STORAGE_KEY))
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
   } catch {
     // Storage is optional.
   }

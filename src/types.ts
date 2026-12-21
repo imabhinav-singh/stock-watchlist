@@ -53,7 +53,6 @@ export interface PersistedState {
   watchlists: Watchlist[];
 }
 
-
 export type AlertDirection = "above" | "below";
 export type PriceAlertStatus = "active" | "triggered";
 

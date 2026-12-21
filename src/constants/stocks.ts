@@ -10,9 +10,9 @@ export const STOCKS: Stock[] = [
   { symbol: "ITC", name: "ITC Limited", initialPrice: 42000 },
   { symbol: "LT", name: "Larsen & Toubro", initialPrice: 360000 },
   { symbol: "BHARTIARTL", name: "Bharti Airtel", initialPrice: 195000 },
-  { symbol: "AXISBANK", name: "Axis Bank", initialPrice: 115000 }
+  { symbol: "AXISBANK", name: "Axis Bank", initialPrice: 115000 },
 ];
 
 export const STOCK_BY_SYMBOL = Object.fromEntries(
-  STOCKS.map((stock) => [stock.symbol, stock])
+  STOCKS.map((stock) => [stock.symbol, stock]),
 ) as Record<string, Stock>;

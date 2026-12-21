@@ -4,7 +4,13 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, X } from "lucide-react";
 import { STOCK_BY_SYMBOL } from "../constants/stocks";
 import { useMarketStore } from "../store/marketStore";
-import { calculateChange, calculateChangePercent, formatChange, formatPercent, formatPrice } from "../utils";
+import {
+  calculateChange,
+  calculateChangePercent,
+  formatChange,
+  formatPercent,
+  formatPrice,
+} from "../utils";
 
 interface Props {
   symbol: string;
@@ -15,7 +21,14 @@ interface Props {
 function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
   const stock = STOCK_BY_SYMBOL[symbol];
   const quote = useMarketStore((state) => state.quotes[symbol]);
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: symbol });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: symbol });
 
   if (!stock || !quote) return null;
 
@@ -26,7 +39,11 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.45 : 1 }}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.45 : 1,
+      }}
       className="stock-row"
       role="button"
       tabIndex={0}
@@ -54,12 +71,35 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
         <span>{stock.name}</span>
       </div>
       <div className="quote-cell price-cell">
-        <strong key={`${quote.sequence}-watch-price`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatPrice(quote.lastPrice)}</strong>
+        <strong
+          key={`${quote.sequence}-watch-price`}
+          className={
+            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
+          }
+        >
+          {formatPrice(quote.lastPrice)}
+        </strong>
         <span className="mobile-label">Last price</span>
       </div>
-      <div className={`quote-cell movement ${positive ? "positive" : "negative"}`}>
-        <strong key={`${quote.sequence}-watch-change`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatChange(change)}</strong>
-        <span key={`${quote.sequence}-watch-percent`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatPercent(percent)}</span>
+      <div
+        className={`quote-cell movement ${positive ? "positive" : "negative"}`}
+      >
+        <strong
+          key={`${quote.sequence}-watch-change`}
+          className={
+            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
+          }
+        >
+          {formatChange(change)}
+        </strong>
+        <span
+          key={`${quote.sequence}-watch-percent`}
+          className={
+            quote.direction === "flat" ? "" : `price-flash ${quote.direction}`
+          }
+        >
+          {formatPercent(percent)}
+        </span>
       </div>
       <button
         className="icon-button remove-button"

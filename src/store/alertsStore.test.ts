@@ -21,7 +21,11 @@ describe("price alert crossing evaluation", () => {
     useAlertsStore.getState().addAlert("SBIN", 85_100, "above");
     useAlertsStore.getState().addAlert("SBIN", 85_300, "above");
     useAlertsStore.getState().evaluateCrossing("SBIN", 85_000, 85_500);
-    expect(useAlertsStore.getState().alerts.every((alert) => alert.status === "triggered")).toBe(true);
+    expect(
+      useAlertsStore
+        .getState()
+        .alerts.every((alert) => alert.status === "triggered"),
+    ).toBe(true);
     expect(useAlertsStore.getState().notifications).toHaveLength(2);
   });
 
@@ -44,7 +48,9 @@ describe("price alert crossing evaluation", () => {
     const stop = startPriceAlerts();
     useAlertsStore.getState().addAlert("LT", 360_500, "above");
     useAlertsStore.getState().evaluateCrossing("LT", 360_000, 361_000);
-    const saved = JSON.parse(localStorage.getItem("marketdesk:price-alerts:v1") ?? "[]");
+    const saved = JSON.parse(
+      localStorage.getItem("marketdesk:price-alerts:v1") ?? "[]",
+    );
     expect(saved[0].status).toBe("triggered");
     useAlertsStore.setState({ alerts: saved, notifications: [] });
     useAlertsStore.getState().evaluateCrossing("LT", 360_000, 361_000);
@@ -53,7 +59,9 @@ describe("price alert crossing evaluation", () => {
   });
 
   it("does not trigger an alert after it has been deleted", () => {
-    const alert = useAlertsStore.getState().addAlert("RELIANCE", 145_500, "above");
+    const alert = useAlertsStore
+      .getState()
+      .addAlert("RELIANCE", 145_500, "above");
     expect(alert).not.toBeNull();
     useAlertsStore.getState().deleteAlert(alert!.id);
     useAlertsStore.getState().evaluateCrossing("RELIANCE", 145_000, 146_000);
@@ -63,6 +71,8 @@ describe("price alert crossing evaluation", () => {
 
   it("rejects invalid target prices", () => {
     expect(useAlertsStore.getState().addAlert("TCS", 0, "above")).toBeNull();
-    expect(useAlertsStore.getState().addAlert("UNKNOWN", 100, "above")).toBeNull();
+    expect(
+      useAlertsStore.getState().addAlert("UNKNOWN", 100, "above"),
+    ).toBeNull();
   });
 });

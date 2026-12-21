@@ -10,10 +10,12 @@ export const PrimaryButton = styled.button`
   padding: 10px 14px;
   font-size: 12px;
   font-weight: 600;
-  transition: background .15s ease;
+  transition: background 0.15s ease;
   background: var(--color-accentStrong);
   color: var(--color-onPrimary);
-  &:hover { background: var(--color-accentHover); }
+  &:hover {
+    background: var(--color-accentHover);
+  }
 `;
 
 export const SecondaryButton = styled.button`
@@ -26,10 +28,12 @@ export const SecondaryButton = styled.button`
   padding: 10px 14px;
   font-size: 12px;
   font-weight: 600;
-  transition: background .15s ease;
+  transition: background 0.15s ease;
   background: var(--color-surfaceHover);
   color: var(--color-textSecondary);
-  &:hover { background: var(--color-border); }
+  &:hover {
+    background: var(--color-border);
+  }
 `;
 
 export const IconButton = styled.button`
@@ -41,5 +45,8 @@ export const IconButton = styled.button`
   border-radius: 6px;
   background: transparent;
   color: var(--color-textMuted);
-  &:hover { background: var(--color-accentSoft); color: var(--color-textStrong); }
+  &:hover {
+    background: var(--color-accentSoft);
+    color: var(--color-textStrong);
+  }
 `;

@@ -89,10 +89,9 @@ export const MarketPage = styled.section`
   .market-table-heading,
   .market-row {
     display: grid;
-    grid-template-columns: minmax(190px, 1.35fr) minmax(130px, 1fr) minmax(
-        110px,
-        0.8fr
-      ) minmax(110px, 0.8fr) 80px;
+    grid-template-columns:
+      minmax(190px, 1.35fr) minmax(130px, 1fr) minmax(110px, 0.8fr)
+      minmax(110px, 0.8fr) 80px;
     align-items: center;
     column-gap: 12px;
     padding: 0 20px;
@@ -245,10 +244,9 @@ export const MarketPage = styled.section`
   @media (max-width: 850px) {
     .market-table-heading,
     .market-row {
-      grid-template-columns: minmax(150px, 1.2fr) minmax(115px, 1fr) minmax(
-          95px,
-          0.8fr
-        ) minmax(95px, 0.8fr) 55px;
+      grid-template-columns:
+        minmax(150px, 1.2fr) minmax(115px, 1fr) minmax(95px, 0.8fr)
+        minmax(95px, 0.8fr) 55px;
       padding-left: 13px;
       padding-right: 13px;
       column-gap: 7px;
