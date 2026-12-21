@@ -10,13 +10,11 @@ export interface Watchlist {
   stocks: string[];
   createdAt: number;
   updatedAt: number;
-  direction: "up" | "down" | "flat";
-  sequence: number;
 }
 
 export interface MarketQuote {
   symbol: string;
-  lastPrice: number;
+  lastPrice: number; // integer paise
   previousClose: number;
   updatedAt: number;
   direction: "up" | "down" | "flat";
@@ -24,6 +22,29 @@ export interface MarketQuote {
 }
 
 export type TicketSide = "BUY" | "SELL";
+
+export interface TradeOrder {
+  id: string;
+  symbol: string;
+  side: TicketSide;
+  quantity: number;
+  pricePaise: number;
+  totalPaise: number;
+  createdAt: number;
+}
+
+export interface Holding {
+  symbol: string;
+  quantity: number;
+  averagePricePaise: number;
+}
+
+export interface PortfolioState {
+  version: 1;
+  balancePaise: number;
+  holdings: Record<string, Holding>;
+  orders: TradeOrder[];
+}
 
 export interface PersistedState {
   version: 1;

@@ -63,3 +63,12 @@ npm run preview
 - Price cells flash green for upward ticks and red for downward ticks; reduced-motion preference is respected.
 - Returning to a visible tab applies a bounded catch-up burst after background timer throttling.
 - Watchlist rows and the market overview consume the same `marketStore` quote source.
+
+## Feature 3 — Buy / Sell ticket
+
+- Simulated market orders execute at the latest integer-paise LTP read at submission time.
+- Whole-share quantity validation, inline balance and holdings checks, and a synchronous submit lock prevent invalid or duplicate orders.
+- The demo wallet starts at ₹10,00,000.00. Buys debit the wallet and update weighted-average holding cost; sells credit the proceeds and reduce or close the holding.
+- Wallet balance, holdings and newest-first order history persist in `localStorage` under `marketdesk:portfolio:v1`.
+- Successful orders navigate to a confirmation screen; holdings rows open the same prefilled ticket as watchlist rows.
+- All prices, order values and wallet arithmetic are stored as integer paise to avoid floating-point currency drift.

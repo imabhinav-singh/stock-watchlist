@@ -9,6 +9,9 @@ import {
   Wallet,
   X,
   BarChart3,
+  ClipboardList,
+  BriefcaseBusiness,
+  CheckCircle2,
 } from "lucide-react";
 import {
   DndContext,
@@ -28,6 +31,12 @@ import { useWatchlistStore } from "./store/watchlistStore";
 import { useMarketStore } from "./store/marketStore";
 import { startMarketFeed } from "./services/mockMarketFeed";
 import { startPersistence } from "./services/persistence";
+import {
+  startPortfolioPersistence,
+  usePortfolioStore,
+} from "./store/portfolioStore";
+import type { TradeOrder } from "./types";
+import { formatPrice } from "./utils";
 import { WatchlistRow } from "./components/WatchlistRow";
 import { MarketOverview } from "./features/market/MarketOverview";
 import { StockPicker } from "./components/StockPicker";
@@ -82,7 +91,13 @@ export default function App() {
   const reorderStocks = useWatchlistStore((s) => s.reorderStocks);
   const setActive = useWatchlistStore((s) => s.setActiveWatchlist);
 
-  const [page, setPage] = useState<"watchlists" | "market">("watchlists");
+  const [page, setPage] = useState<
+    "watchlists" | "market" | "holdings" | "orders" | "confirmation"
+  >("watchlists");
+  const [confirmedOrder, setConfirmedOrder] = useState<TradeOrder | null>(null);
+  const balancePaise = usePortfolioStore((state) => state.balancePaise);
+  const holdings = usePortfolioStore((state) => state.holdings);
+  const orders = usePortfolioStore((state) => state.orders);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [ticketSymbol, setTicketSymbol] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,9 +109,11 @@ export default function App() {
   useEffect(() => {
     const stopFeed = startMarketFeed();
     const stopSync = startPersistence();
+    const stopPortfolioSync = startPortfolioPersistence();
     return () => {
       stopFeed();
       stopSync();
+      stopPortfolioSync();
     };
   }, []);
 
@@ -151,6 +168,18 @@ export default function App() {
         >
           <Activity size={17} /> Live market
         </button>
+        <button
+          className={`nav-item ${page === "holdings" ? "active" : ""}`}
+          onClick={() => setPage("holdings")}
+        >
+          <BriefcaseBusiness size={17} /> Holdings
+        </button>
+        <button
+          className={`nav-item ${page === "orders" ? "active" : ""}`}
+          onClick={() => setPage("orders")}
+        >
+          <ClipboardList size={17} /> Order history
+        </button>
         <div className="sidebar-bottom">
           <div className="market-status">
             <span className="status-dot" />
@@ -174,7 +203,17 @@ export default function App() {
         <header className="topbar">
           <div className="breadcrumb">
             Workspace <span>/</span>{" "}
-            <strong>{page === "market" ? "Live market" : "Watchlists"}</strong>
+            <strong>
+              {page === "market"
+                ? "Live market"
+                : page === "holdings"
+                  ? "Holdings"
+                  : page === "orders"
+                    ? "Order history"
+                    : page === "confirmation"
+                      ? "Order confirmation"
+                      : "Watchlists"}
+            </strong>
           </div>
           <div className="topbar-right">
             <span className="market-pill">
@@ -187,6 +226,162 @@ export default function App() {
         <div className="page-content">
           {page === "market" ? (
             <MarketOverview />
+          ) : page === "holdings" ? (
+            <>
+              <div className="page-heading">
+                <div>
+                  <div className="eyebrow">YOUR PORTFOLIO</div>
+                  <h1>Holdings</h1>
+                  <p>Positions created by your simulated trades.</p>
+                </div>
+              </div>
+              <div className="portfolio-balance">
+                <span>Available wallet balance</span>
+                <strong>{formatPrice(balancePaise)}</strong>
+              </div>
+              <section className="portfolio-panel">
+                <div className="portfolio-table-head">
+                  <span>INSTRUMENT</span>
+                  <span>QUANTITY</span>
+                  <span>AVG. BUY PRICE</span>
+                  <span>ACTION</span>
+                </div>
+                {Object.values(holdings).length ? (
+                  Object.values(holdings)
+                    .sort((a, b) => a.symbol.localeCompare(b.symbol))
+                    .map((holding) => (
+                      <div className="portfolio-row" key={holding.symbol}>
+                        <strong>{holding.symbol}</strong>
+                        <span>{holding.quantity}</span>
+                        <span>{formatPrice(holding.averagePricePaise)}</span>
+                        <button
+                          className="small-button primary"
+                          onClick={() => {
+                            setTicketSymbol(holding.symbol);
+                            setPage("holdings");
+                          }}
+                        >
+                          Trade
+                        </button>
+                      </div>
+                    ))
+                ) : (
+                  <div className="empty-state">
+                    <div className="empty-icon">
+                      <BriefcaseBusiness size={24} />
+                    </div>
+                    <h3>No holdings yet</h3>
+                    <p>
+                      Place a simulated buy order to create your first position.
+                    </p>
+                    <button
+                      className="primary-button"
+                      onClick={() => setPage("watchlists")}
+                    >
+                      Explore watchlists
+                    </button>
+                  </div>
+                )}
+              </section>
+            </>
+          ) : page === "orders" ? (
+            <>
+              <div className="page-heading">
+                <div>
+                  <div className="eyebrow">ACCOUNT ACTIVITY</div>
+                  <h1>Order history</h1>
+                  <p>Your completed simulated buy and sell orders.</p>
+                </div>
+              </div>
+              <div className="portfolio-balance">
+                <span>Available wallet balance</span>
+                <strong>{formatPrice(balancePaise)}</strong>
+              </div>
+              <section className="portfolio-panel">
+                <div className="portfolio-table-head order-history-head">
+                  <span>ORDER</span>
+                  <span>QUANTITY</span>
+                  <span>EXECUTION PRICE</span>
+                  <span>ORDER VALUE</span>
+                </div>
+                {orders.length ? (
+                  orders.map((order) => (
+                    <div
+                      className="portfolio-row order-history-row"
+                      key={order.id}
+                    >
+                      <div>
+                        <strong>{order.symbol}</strong>
+                        <small
+                          className={
+                            order.side === "BUY" ? "positive" : "negative"
+                          }
+                        >
+                          {order.side} ·{" "}
+                          {new Date(order.createdAt).toLocaleString("en-IN")}
+                        </small>
+                      </div>
+                      <span>{order.quantity}</span>
+                      <span>{formatPrice(order.pricePaise)}</span>
+                      <strong>{formatPrice(order.totalPaise)}</strong>
+                    </div>
+                  ))
+                ) : (
+                  <div className="empty-state">
+                    <div className="empty-icon">
+                      <ClipboardList size={24} />
+                    </div>
+                    <h3>No orders yet</h3>
+                    <p>Your completed orders will appear here, newest first.</p>
+                  </div>
+                )}
+              </section>
+            </>
+          ) : page === "confirmation" && confirmedOrder ? (
+            <>
+              <section className="confirmation-panel">
+                <div className="confirmation-icon">
+                  <CheckCircle2 size={30} />
+                </div>
+                <div className="eyebrow">ORDER EXECUTED</div>
+                <h1>
+                  {confirmedOrder.side === "BUY" ? "Buy" : "Sell"} order
+                  successful
+                </h1>
+                <p>
+                  Your simulated order has been executed at the latest available
+                  LTP.
+                </p>
+                <div className="confirmation-details">
+                  <span>Order ID</span>
+                  <strong>{confirmedOrder.id.slice(0, 8).toUpperCase()}</strong>
+                  <span>Instrument</span>
+                  <strong>{confirmedOrder.symbol}</strong>
+                  <span>Quantity</span>
+                  <strong>{confirmedOrder.quantity}</strong>
+                  <span>Execution price</span>
+                  <strong>{formatPrice(confirmedOrder.pricePaise)}</strong>
+                  <span>Total value</span>
+                  <strong>{formatPrice(confirmedOrder.totalPaise)}</strong>
+                  <span>Wallet balance</span>
+                  <strong>{formatPrice(balancePaise)}</strong>
+                </div>
+                <div className="dialog-actions">
+                  <button
+                    className="secondary-button"
+                    onClick={() => setPage("orders")}
+                  >
+                    View order history
+                  </button>
+                  <button
+                    className="primary-button"
+                    onClick={() => setPage("holdings")}
+                  >
+                    View holdings
+                  </button>
+                </div>
+              </section>
+            </>
           ) : (
             <>
               <div className="page-heading">
@@ -391,6 +586,11 @@ export default function App() {
         <TradingTicket
           symbol={ticketSymbol}
           onClose={() => setTicketSymbol(null)}
+          onSuccess={(order) => {
+            setConfirmedOrder(order);
+            setTicketSymbol(null);
+            setPage("confirmation");
+          }}
         />
       )}
       {newListOpen && (

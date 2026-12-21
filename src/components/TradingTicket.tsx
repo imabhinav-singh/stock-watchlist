@@ -1,48 +1,73 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowDownLeft, ArrowUpRight, X } from "lucide-react";
 import { STOCK_BY_SYMBOL } from "../constants/stocks";
 import { useMarketStore } from "../store/marketStore";
-import type { TicketSide } from "../types";
+import { usePortfolioStore } from "../store/portfolioStore";
+import type { TicketSide, TradeOrder } from "../types";
 import { formatPrice } from "../utils";
 
 interface Props {
   symbol: string;
   onClose: () => void;
+  onSuccess: (order: TradeOrder) => void;
 }
 
-export function TradingTicket({ symbol, onClose }: Props) {
+export function TradingTicket({ symbol, onClose, onSuccess }: Props) {
   const [side, setSide] = useState<TicketSide>("BUY");
   const [quantity, setQuantity] = useState("1");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const submitLock = useRef(false);
   const quote = useMarketStore((state) => state.quotes[symbol]);
+  const balancePaise = usePortfolioStore((state) => state.balancePaise);
+  const holdingQty = usePortfolioStore((state) => state.holdings[symbol]?.quantity ?? 0);
+  const placeOrder = usePortfolioStore((state) => state.placeOrder);
   const stock = STOCK_BY_SYMBOL[symbol];
-  const qty = Math.max(0, Number(quantity) || 0);
-  const total = quote.lastPrice * qty;
+  const parsedQty = quantity.trim() === "" ? NaN : Number(quantity);
+  const validQty = Number.isSafeInteger(parsedQty) && parsedQty > 0;
+  const estimatedTotal = validQty && quote ? parsedQty * quote.lastPrice : 0;
 
+  function submit() {
+    if (submitLock.current) return;
+    submitLock.current = true;
+    setSubmitting(true);
+    setError("");
+    const latestQuote = useMarketStore.getState().quotes[symbol];
+    const result = placeOrder(symbol, side, parsedQty, latestQuote?.lastPrice ?? 0);
+    if (!result.ok) {
+      setError(result.error);
+      submitLock.current = false;
+      setSubmitting(false);
+      return;
+    }
+    onSuccess(result.order);
+  }
+
+  if (!stock || !quote) return null;
   return (
     <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="dialog ticket-dialog" role="dialog" aria-modal="true" aria-labelledby="ticket-title">
         <div className="dialog-heading">
-          <div>
-            <span className="eyebrow">ORDER TICKET · SIMULATED</span>
-            <h2 id="ticket-title">Trade {symbol}</h2>
-            <p>{stock.name}</p>
-          </div>
+          <div><span className="eyebrow">ORDER TICKET · SIMULATED</span><h2 id="ticket-title">Trade {symbol}</h2><p>{stock.name}</p></div>
           <button className="icon-button" onClick={onClose} aria-label="Close ticket"><X /></button>
         </div>
         <div className="side-switch">
-          <button className={side === "BUY" ? "buy active" : "buy"} onClick={() => setSide("BUY")}><ArrowUpRight size={17} /> Buy</button>
-          <button className={side === "SELL" ? "sell active" : "sell"} onClick={() => setSide("SELL")}><ArrowDownLeft size={17} /> Sell</button>
+          <button type="button" className={side === "BUY" ? "buy active" : "buy"} onClick={() => { setSide("BUY"); setError(""); }}><ArrowUpRight size={17} /> Buy</button>
+          <button type="button" className={side === "SELL" ? "sell active" : "sell"} onClick={() => { setSide("SELL"); setError(""); }}><ArrowDownLeft size={17} /> Sell</button>
         </div>
-        <div className="ticket-price">
-          <span>Last traded price</span>
-          <strong>{formatPrice(quote.lastPrice)}</strong>
-        </div>
-        <label className="field-label" htmlFor="quantity">Quantity</label>
-        <input id="quantity" className="quantity-input" type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-        <div className="order-total"><span>Estimated order value</span><strong>{formatPrice(total)}</strong></div>
-        <p className="disclaimer">Demo only. No order is sent to an exchange and no money is involved.</p>
-        <button className={`submit-order ${side.toLowerCase()}`} disabled={!Number.isInteger(qty) || qty < 1} onClick={onClose}>
-          Review {side.toLowerCase()} order
+        <div className="ticket-price"><span>Live last traded price</span><strong>{formatPrice(quote.lastPrice)}</strong></div>
+        <label className="field-label" htmlFor="quantity">Quantity (whole shares)</label>
+        <input id="quantity" className="quantity-input" type="number" min="1" step="1" inputMode="numeric" value={quantity} aria-invalid={Boolean(error)} onChange={(event) => { setQuantity(event.target.value); setError(""); }} />
+        <div className="ticket-account-row"><span>Available balance</span><strong>{formatPrice(balancePaise)}</strong></div>
+        <div className="ticket-account-row"><span>Shares held</span><strong>{holdingQty}</strong></div>
+        <div className="order-total"><span>Estimated order value</span><strong>{formatPrice(estimatedTotal)}</strong></div>
+        {side === "BUY" && validQty && estimatedTotal > balancePaise && <p className="inline-error" role="alert">Insufficient balance. This order exceeds your available balance.</p>}
+        {side === "SELL" && validQty && parsedQty > holdingQty && <p className="inline-error" role="alert">You only hold {holdingQty} {symbol} shares.</p>}
+        {error && <p className="inline-error" role="alert">{error}</p>}
+        {!validQty && quantity !== "" && <p className="inline-error" role="alert">Enter a whole-number quantity greater than zero.</p>}
+        <p className="disclaimer">The final order value uses the latest LTP at the instant you submit.</p>
+        <button type="button" className={`submit-order ${side.toLowerCase()}`} disabled={!validQty || submitting || (side === "BUY" && estimatedTotal > balancePaise) || (side === "SELL" && parsedQty > holdingQty)} onClick={submit}>
+          {submitting ? "Placing order…" : `Place ${side.toLowerCase()} order`}
         </button>
       </section>
     </div>
