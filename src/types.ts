@@ -10,6 +10,8 @@ export interface Watchlist {
   stocks: string[];
   createdAt: number;
   updatedAt: number;
+  direction: "up" | "down" | "flat";
+  sequence: number;
 }
 
 export interface MarketQuote {
@@ -17,6 +19,8 @@ export interface MarketQuote {
   lastPrice: number;
   previousClose: number;
   updatedAt: number;
+  direction: "up" | "down" | "flat";
+  sequence: number;
 }
 
 export type TicketSide = "BUY" | "SELL";

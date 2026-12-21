@@ -52,3 +52,14 @@ npm run preview
 4. Open a second tab and make watchlist changes in either tab.
 5. Use the keyboard drag handle: focus it, press Space, use arrow keys, press Space to drop, or Escape to cancel.
 6. Click a row and confirm the ticket opens for the selected symbol.
+
+
+## Feature 2 — Live Prices Mimic
+
+- Live Market page lists all 10 instruments with LTP, absolute change and percentage change.
+- Central feed defaults to 60 ticks/second (configurable in `src/services/mockMarketFeed.ts`).
+- Each tick updates one symbol in round-robin order; quote objects for other symbols retain identity.
+- `LivePriceRow` is memoized and subscribes to only its symbol's quote via Zustand selector.
+- Price cells flash green for upward ticks and red for downward ticks; reduced-motion preference is respected.
+- Returning to a visible tab applies a bounded catch-up burst after background timer throttling.
+- Watchlist rows and the market overview consume the same `marketStore` quote source.

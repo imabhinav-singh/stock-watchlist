@@ -54,12 +54,12 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
         <span>{stock.name}</span>
       </div>
       <div className="quote-cell price-cell">
-        <strong>{formatPrice(quote.lastPrice)}</strong>
+        <strong key={`${quote.sequence}-watch-price`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatPrice(quote.lastPrice)}</strong>
         <span className="mobile-label">Last price</span>
       </div>
       <div className={`quote-cell movement ${positive ? "positive" : "negative"}`}>
-        <strong>{formatChange(change)}</strong>
-        <span>{formatPercent(percent)}</span>
+        <strong key={`${quote.sequence}-watch-change`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatChange(change)}</strong>
+        <span key={`${quote.sequence}-watch-percent`} className={quote.direction === "flat" ? "" : `price-flash ${quote.direction}`}>{formatPercent(percent)}</span>
       </div>
       <button
         className="icon-button remove-button"
