@@ -1,115 +1,131 @@
-# Marketdesk — React Watchlist
+# Marketdesk — Simulated Stock Trading Dashboard
 
-A frontend-only stock watchlist demo built with React, TypeScript and Vite.
+A frontend-only stock-market dashboard built with React, TypeScript and Vite. It demonstrates watchlists, a simulated live market feed, buy/sell orders, portfolio tracking, order history and price alerts. It does **not** connect to an exchange, broker or real market-data provider.
+
+## Features
+
+### 1. Watchlists
+- Create, rename, delete and switch between multiple watchlists.
+- Add and remove supported instruments; duplicate symbols are prevented within a list.
+- Reorder stocks with drag-and-drop, including keyboard interaction.
+- Open a prefilled Buy/Sell ticket from a stock row.
+- Persist watchlist state in browser storage and synchronize changes between tabs on a best-effort basis.
+
+### 2. Live market
+- Displays LTP, absolute change and percentage change for ten predefined Indian equities.
+- A single simulated feed updates one instrument per tick, with a default rate of 60 ticks per second.
+- Price cells briefly indicate upward and downward movements; reduced-motion preferences are respected.
+- Watchlists, holdings and alerts use the same quote store.
+
+### 3. Buy/Sell ticket
+- Place simulated market Buy and Sell orders using the latest LTP at submission time.
+- The demo wallet starts at ₹10,00,000.00.
+- Buy orders check available balance and update weighted-average cost; Sell orders check available quantity and credit proceeds.
+- Quantity must be a positive whole number. Validation appears inline.
+- A submission lock prevents a rapid double click from creating duplicate orders.
+- Successful orders navigate to an order confirmation page.
+
+### 4. Holdings
+- Shows open positions with quantity, average cost, LTP, current value and unrealized P&L in rupees and percent.
+- Portfolio summary shows total invested amount, current value and total P&L.
+- Sort positions by P&L, symbol or current value. P&L descending is the default.
+- Select a position to open its prefilled Buy/Sell ticket. Positions sold down to zero are removed.
+- Holdings and wallet state persist across reloads.
+
+### 5. Order history
+- Lists executed simulated orders, newest first, including side, symbol, quantity, execution price, total and time.
+- Order history is stored with the portfolio state in browser storage.
+
+### 6. Price alerts
+- Create one-shot above/below price alerts for supported instruments.
+- Alerts trigger when the shared simulated quote crosses the target, not merely when it is already beyond the target.
+- Triggered status and trigger details persist; transient toast notifications are session-only and are not replayed after reload.
+- Active and triggered alerts can be reviewed and deleted.
+
+## Supported instruments
+
+`RELIANCE`, `TCS`, `INFY`, `HDFCBANK`, `ICICIBANK`, `SBIN`, `ITC`, `LT`, `BHARTIARTL`, `AXISBANK`.
 
 ## Requirements
 
-- Node.js 18.18+ (Node 20 LTS recommended)
+- Node.js 18.18 or later (Node.js 20 LTS recommended)
 - npm
 
 ## Run locally
+
+From the project root:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL printed by Vite (normally `http://localhost:5173`).
 
-## Production build
+## Test and production build
 
 ```bash
+npm test
 npm run build
 npm run preview
 ```
 
-## Feature coverage
+`npm run build` runs the TypeScript project build and then creates the production bundle in `dist/`. `npm run preview` serves that bundle locally for a production-like check.
 
-- Ten predefined Indian stocks.
-- Multiple watchlists: create, rename, delete and switch.
-- Add/remove stocks and prevent duplicates within a watchlist.
-- Drag-and-drop sorting with keyboard support (Space, arrow keys, Space; Escape cancels).
-- One centralized simulated market feed; quotes are keyed by symbol and shared by all watchlists.
-- Integer-paise price representation and derived change / percentage.
-- Watchlists persist to `localStorage`.
-- Cross-tab watchlist synchronization via `BroadcastChannel`, with `storage` event fallback.
-- Clicking a stock opens a prefilled simulated Buy/Sell ticket.
-- Empty-state handling and responsive layout.
+## Key design decisions
 
-## Design notes
+- **React + TypeScript + Vite:** a client-side SPA with a fast local development server and static production output; no Next.js or backend is required.
+- **Zustand stores by domain:** market quotes, portfolio/orders, watchlists and alerts are kept in focused stores so features share state without prop-drilling.
+- **Integer paise for money:** prices, order totals and wallet arithmetic use integer paise to avoid floating-point currency drift. Display formatting converts values to rupees.
+- **One shared market feed:** the mock ticker updates a single symbol at a time. Components select the quote they need; holding/market rows are memoized to limit unrelated row renders. The feed is simulated and randomized, not a source of real-time exchange data.
+- **Derived portfolio values:** current value and unrealized P&L are calculated from persisted holdings and the latest shared LTP rather than separately persisted, potentially stale totals.
+- **Browser persistence:** localStorage stores user state. Market quotes and transient alert toasts are intentionally not persisted. Storage is local to the browser and is not a secure or multi-user database.
+- **SPA routing:** React Router handles page navigation. Netlify and Vercel rewrite rules are included so direct navigation and refreshes on app routes serve `index.html`.
 
-- Market quotes intentionally are not persisted. Each browser tab runs its own deterministic-shape, randomized mock feed.
-- Watchlist state uses versioned snapshots and a revision counter. Simultaneous writes from multiple tabs use a best-effort last-write-wins approach; this is not a distributed conflict-free data store.
-- The order ticket is demonstrative only. It does not submit orders or connect to a broker.
-- The default watchlist is created when no valid saved state exists. At least one watchlist is retained.
-- Browser storage can be unavailable or full; the app remains usable for the current session in that case.
+## Persistence keys
 
-## Suggested manual verification
+- Watchlists: `marketdesk:watchlists:v1` (see `src/services/persistence.ts`)
+- Wallet, holdings and orders: `marketdesk:portfolio:v1`
+- Price alerts: `marketdesk:price-alerts:v1`
 
-1. Create two watchlists and add the same stock to both. Confirm its quote is identical in both.
-2. Reorder rows while prices are moving and confirm each symbol keeps its own quote.
-3. Remove a stock from one list, reload, and confirm it stays removed while remaining in the other list.
-4. Open a second tab and make watchlist changes in either tab.
-5. Use the keyboard drag handle: focus it, press Space, use arrow keys, press Space to drop, or Escape to cancel.
-6. Click a row and confirm the ticket opens for the selected symbol.
+Use the browser's application/storage tools to clear these keys and reset the demo state. Clearing portfolio storage restores the initial ₹10,00,000 wallet on the next load.
 
-## Feature 2 — Live Prices Mimic
+## Deployment
 
-- Live Market page lists all 10 instruments with LTP, absolute change and percentage change.
-- Central feed defaults to 60 ticks/second (configurable in `src/services/mockMarketFeed.ts`).
-- Each tick updates one symbol in round-robin order; quote objects for other symbols retain identity.
-- `LivePriceRow` is memoized and subscribes to only its symbol's quote via Zustand selector.
-- Price cells flash green for upward ticks and red for downward ticks; reduced-motion preference is respected.
-- Returning to a visible tab applies a bounded catch-up burst after background timer throttling.
-- Watchlist rows and the market overview consume the same `marketStore` quote source.
+The app is a static Vite site. Build command: `npm run build`. Publish/output directory: `dist`.
 
-## Feature 3 — Buy / Sell ticket
+### Netlify
+1. Push this project to a Git repository.
+2. In Netlify, choose **Add new site → Import an existing project** and connect the repository.
+3. Set build command to `npm run build` and publish directory to `dist` (the included `netlify.toml` also supplies these settings).
+4. Deploy. Netlify will provide a public URL; open it and refresh `/watchlists`, `/market`, `/holdings`, `/orders` and `/alerts` to verify SPA routing.
 
-- Simulated market orders execute at the latest integer-paise LTP read at submission time.
-- Whole-share quantity validation, inline balance and holdings checks, and a synchronous submit lock prevent invalid or duplicate orders.
-- The demo wallet starts at ₹10,00,000.00. Buys debit the wallet and update weighted-average holding cost; sells credit the proceeds and reduce or close the holding.
-- Wallet balance, holdings and newest-first order history persist in `localStorage` under `marketdesk:portfolio:v1`.
-- Successful orders navigate to a confirmation screen; holdings rows open the same prefilled ticket as watchlist rows.
-- All prices, order values and wallet arithmetic are stored as integer paise to avoid floating-point currency drift.
+### Vercel
+1. Push this project to a Git repository.
+2. Import the repository in Vercel. Select the Vite framework preset if it is not detected automatically.
+3. Set build command to `npm run build` and output directory to `dist` (the included `vercel.json` supplies the SPA fallback rewrite).
+4. Deploy and test direct navigation/refresh on each route.
 
-## Feature 4 — Holdings Portfolio
+A public deployment URL cannot be embedded until the repository is deployed from an account with hosting access. Add the generated URL to the submission once deployment succeeds.
 
-- Holdings dashboard summarizes total invested cost, current market value, and unrealized P&L in rupees and percent.
-- Positions update from the shared simulated market quote store; the portfolio totals and selected sort order respond to ticks.
-- Sort by P&L (default, descending), symbol, or current value; the direction control toggles ascending/descending.
-- Each position is a keyboard-accessible button that opens the existing Buy/Sell ticket prefilled for that symbol.
-- Empty state appears when no open positions exist. Holdings continue to use the persisted portfolio store from Feature 3.
-- Individual holding rows are memoized and subscribe only to their own symbol quote; the portfolio container handles aggregate totals and live sorting.
+## Walkthrough recording checklist
 
-## Feature 5 — Price Alerts
+Record a 3–5 minute screen walkthrough (Loom or desktop screen recorder) with the browser window and app visible. Use the following sequence:
 
-- Create above/below target alerts for any of the ten supported instruments; target prices are validated and stored as integer paise.
-- Alerts evaluate quote transitions from the same centralized `marketStore` fed by the simulated market ticker.
-- A crossing changes an alert from `active` to `triggered` atomically and queues a toast; multiple alerts crossed by the same quote update each receive their own toast.
-- Triggered state, trigger price and timestamp persist under `marketdesk:price-alerts:v1`; transient toast notifications are intentionally not persisted, so reloads never replay a toast.
-- Active and triggered alerts are listed separately and can both be deleted. Deleting an alert also removes any pending toast for it.
-- Each alert is one-shot: it cannot trigger again after crossing, including after a page reload.
+1. **Watchlists:** create a list, add two instruments, reorder one (show keyboard or drag interaction), then open a stock's ticket.
+2. **Live market:** show the LTP changing and the up/down price flash.
+3. **Buy:** place a small Buy order; show the confirmation and updated wallet/holding.
+4. **Holdings:** show average cost, current value and P&L; change the sort order; open a holding's ticket.
+5. **Sell and validation:** attempt to sell more than held to show the inline error, then sell a valid quantity. If possible, show the holding disappearing after selling its remaining quantity.
+6. **Order history:** show the Buy and Sell records in newest-first order.
+7. **Price alerts:** create an above or below alert near the current LTP and show the trigger/toast if it fires during recording. If it does not trigger in time, explain that the feed is simulated and show the active/triggered alert UI instead.
+8. **Persistence:** refresh the page and show that watchlists, wallet, holdings, orders and alert status remain.
 
-### Suggested Feature 5 verification
+Before recording, reset browser storage if you want a clean starting wallet and empty portfolio. Avoid exposing personal browser tabs, account details or notifications in the recording.
 
-1. Create an above alert for a stock at a target slightly above its displayed LTP; wait for a toast and confirm it moves to Triggered alerts.
-2. Create a below alert at a target slightly below the displayed LTP; wait for the downward crossing and confirm the same behavior.
-3. Create two targets for the same symbol that can be crossed by one upward/downward quote jump; confirm each toast appears.
-4. Reload after an alert triggers; confirm it remains in Triggered alerts and no toast is replayed.
-5. Delete an active alert before its target is crossed; confirm it never appears as triggered.
-6. Try blank, zero, negative, non-numeric and more-than-two-decimal target values; confirm none can be saved.
+## Known limitations
 
-## Styling architecture
-
-The app uses `styled-components` for style injection. Styles are organized by responsibility under `src/styles/` (`base`, `market`, `trading`, `holdings`, and `alerts`) rather than a single global stylesheet. The existing class-based selectors are preserved during this first migration to avoid changing the UI; new and refactored components can define fully scoped `styled(...)` components alongside their JSX.
-
-## Styling architecture
-
-The UI uses `styled-components` for component-scoped styling:
-
-- `src/styles/GlobalStyle.ts` contains only document-level defaults, CSS variables, font loading, and the reset.
-- `src/styles/AppShell.ts` styles the main application shell and shared workspace layout.
-- `src/styles/MarketPage.ts`, `HoldingsPage.ts`, and `AlertsPage.ts` scope feature-page styles to their respective React components.
-- `src/styles/controls.ts` exports reusable `styled.button` primitives (`PrimaryButton`, `SecondaryButton`, and `IconButton`).
-
-Feature components own their styled wrapper, so feature-specific selectors do not leak into unrelated pages.
+- All prices and executions are simulated in the browser; no real broker, exchange, server or authentication is involved.
+- Browser localStorage is device/browser-specific and can be cleared by the user. It is not shared across devices.
+- Market quotes are randomized and each browser session runs its own feed; separate tabs may not have identical quote sequences.
+- This is a portfolio/trading UI demonstration, not investment advice or a production trading system.
