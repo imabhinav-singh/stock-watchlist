@@ -1,6 +1,6 @@
+import { Typography } from "antd";
 import HoldingsPortfolio from "../components/Portfolio/HoldingsPortfolio";
-import { PortfolioBalance } from "../components/Portfolio/styles";
-import { Eyebrow, PageHeading } from "../components/styles";
+import { Eyebrow, PageHeading, PortfolioBalance } from "../components/styles";
 import { formatPrice } from "../utils";
 
 const HoldingsPage = ({
@@ -15,13 +15,19 @@ const HoldingsPage = ({
       <PageHeading>
         <div>
           <Eyebrow>YOUR PORTFOLIO</Eyebrow>
-          <h1>Holdings</h1>
-          <p>Live performance of your open stock positions.</p>
+          <Typography.Title level={1}>Holdings</Typography.Title>
+          <Typography.Paragraph type="secondary">
+            Live performance of your open stock positions.
+          </Typography.Paragraph>
         </div>
       </PageHeading>
       <PortfolioBalance>
-        <span>Available wallet balance</span>
-        <strong>{formatPrice(balancePaise)}</strong>
+        <Typography.Text type="secondary">
+          Available wallet balance
+        </Typography.Text>
+        <Typography.Title level={4}>
+          {formatPrice(balancePaise)}
+        </Typography.Title>
       </PortfolioBalance>
       <HoldingsPortfolio onTrade={onTrade} />
     </>

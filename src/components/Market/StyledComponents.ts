@@ -1,3 +1,4 @@
+import { Typography } from "antd";
 import styled, { keyframes } from "styled-components";
 
 type Direction = "up" | "down" | "flat";
@@ -10,14 +11,14 @@ export const MarketPageHeading = styled.div`
   justify-content: space-between;
   margin-bottom: 25px;
 
-  h1 {
-    margin: 7px 0 5px;
+  .ant-typography {
+    margin: 0;
   }
 
-  p {
-    margin: 0;
-    color: ${({ theme }) => theme.color.textMuted};
-    font-size: 13px;
+  > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   @media (max-width: 650px) {
@@ -42,24 +43,10 @@ export const FeedIndicator = styled.div`
     gap: 3px;
   }
 
-  strong {
-    font-size: 11px;
-  }
-
-  small {
-    color: ${({ theme }) => theme.color.textMuted};
-    font-size: 9px;
-  }
-
-  > svg {
-    margin-left: 8px;
-    opacity: 0.7;
-  }
-
   @media (max-width: 650px) {
     padding: 8px;
 
-    > svg {
+    > svg:last-child {
       display: none;
     }
   }
@@ -85,41 +72,22 @@ export const MarketStatCard = styled.div`
   border-radius: 8px;
   background: ${({ theme }) => theme.color.surface};
 
-  > span {
+  .ant-typography {
+    margin: 0;
+  }
+
+  .ant-typography:first-child {
     display: flex;
     align-items: center;
     gap: 7px;
-    color: ${({ theme }) => theme.color.textMuted};
-    font-size: 10px;
-
-    svg {
-      color: ${({ theme }) => theme.color.textMuted};
-    }
   }
 
-  > strong {
-    color: ${({ theme }) => theme.color.text};
-    font:
-      700 22px Manrope,
-      sans-serif;
-
-    small {
-      color: ${({ theme }) => theme.color.textMuted};
-      font: 500 11px "DM Sans";
-    }
-  }
-
-  > small {
-    color: ${({ theme }) => theme.color.textSubtle};
-    font-size: 9px;
+  .ant-typography:nth-child(2) {
+    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 650px) {
     padding: 11px 9px;
-
-    > strong {
-      font-size: 18px;
-    }
   }
 `;
 
@@ -167,9 +135,10 @@ export const MarketTableHeader = styled.tr`
   border-bottom: 1px solid ${({ theme }) => theme.color.border};
   background: ${({ theme }) => theme.color.surfaceInset};
   color: ${({ theme }) => theme.color.textSubtle};
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.75px;
+
+  .ant-typography {
+    text-transform: uppercase;
+  }
 
   th {
     padding: 0 12px;
@@ -199,7 +168,7 @@ export const MarketDataRow = styled.tr`
 
   td {
     padding: 8px 12px;
-    border-bottom: 1px solid ${({ theme }) => theme.color.accentSoft};
+    border-bottom: 1px solid ${({ theme }) => theme.color.border};
     vertical-align: middle;
   }
 
@@ -239,46 +208,18 @@ export const MarketSymbol = styled.div`
     gap: 4px;
     min-width: 0;
   }
-
-  strong {
-    color: ${({ theme }) => theme.color.textStrong};
-    font-size: 11px;
-  }
-
-  small {
-    overflow: hidden;
-    color: ${({ theme }) => theme.color.textFaint};
-    font-size: 9px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 `;
 
-export const SymbolAvatar = styled.span`
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: ${({ theme }) => theme.color.accentSoft};
-  color: ${({ theme }) => theme.color.textSecondary};
-  font-size: 10px;
-  font-weight: 700;
-`;
-
-export const MarketPrice = styled.strong<{ $positive?: boolean }>`
+export const MarketPrice = styled(Typography.Text)<{ $positive?: boolean }>`
   color: ${({ $positive, theme }) =>
     $positive === undefined
       ? theme.color.textStrong
       : $positive
         ? theme.color.positive
         : theme.color.negative};
-  font-size: 11px;
-  font-weight: 600;
 `;
 
-export const MarketPercent = styled.span<{
+export const MarketPercent = styled(Typography.Text)<{
   $positive: boolean;
   $direction: Direction;
 }>`
@@ -293,16 +234,12 @@ export const MarketPercent = styled.span<{
         : $positive
           ? theme.color.positive
           : theme.color.negative};
-  font-size: 10px;
-  font-weight: 600;
 `;
 
 export const MarketUpdated = styled.div`
   display: flex;
   align-items: center;
   gap: 7px;
-  color: ${({ theme }) => theme.color.textMuted};
-  font-size: 9px;
 `;
 
 export const MarketPulse = styled.span<{ $direction: Direction }>`
@@ -316,8 +253,6 @@ export const MarketPulse = styled.span<{ $direction: Direction }>`
 export const MarketFooter = styled.tr`
   height: 42px;
   border-top: 1px solid ${({ theme }) => theme.color.border};
-  color: ${({ theme }) => theme.color.textSubtle};
-  font-size: 9px;
 
   td {
     padding: 0 19px;
@@ -328,7 +263,7 @@ export const MarketFooter = styled.tr`
       justify-content: space-between;
     }
 
-    > div > span:first-child {
+    > div > .ant-typography:first-child {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -349,17 +284,13 @@ export const MarketNote = styled.div`
   border-radius: 8px;
   background: ${({ theme }) => theme.color.surfaceInset};
 
-  strong {
-    color: ${({ theme }) => theme.color.textSecondary};
-    font-size: 10px;
+  .ant-typography {
+    margin: 0;
   }
 
-  p {
+  .ant-typography:last-child {
     max-width: 850px;
-    margin: 6px 0 0;
-    color: ${({ theme }) => theme.color.textMuted};
-    font-size: 10px;
-    line-height: 1.6;
+    margin-top: 6px;
   }
 `;
 
@@ -373,7 +304,7 @@ const flashDown = keyframes`
   100% { background: transparent; }
 `;
 
-export const PriceFlash = styled.strong<{
+export const PriceFlash = styled(Typography.Text)<{
   $direction: Direction;
   $positive: boolean;
 }>`

@@ -1,5 +1,5 @@
+import { Button, Typography } from "antd";
 import { Plus } from "lucide-react";
-import { PrimaryButton } from "../../styles/controls";
 import { Eyebrow, PageHeading } from "../styles";
 
 const Header = ({
@@ -11,12 +11,14 @@ const Header = ({
     <PageHeading>
       <div>
         <Eyebrow>YOUR MARKET OVERVIEW</Eyebrow>
-        <h1>Watchlists</h1>
-        <p>Track the stocks that matter to you.</p>
+        <Typography.Title level={1}>Watchlists</Typography.Title>
+        <Typography.Paragraph type="secondary">
+          Track the stocks that matter to you.
+        </Typography.Paragraph>
       </div>
-      <PrimaryButton onClick={() => openNewWatchlistDialog()}>
+      <Button type="primary" onClick={() => openNewWatchlistDialog()}>
         <Plus size={17} /> New watchlist
-      </PrimaryButton>
+      </Button>
     </PageHeading>
   );
 };

@@ -6,15 +6,14 @@ import { startPortfolioPersistence } from "./store/portfolioStore";
 import AppRoutes from "./routes/AppRoutes";
 import { ROUTE_PATHS } from "./routes/paths";
 import { startPriceAlerts } from "./store/alertsStore";
-import { TradingTicket } from "./components/TradingTicket/TradingTicket";
+import TradingTicket from "./components/TradingTicket";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
 import { GlobalStyle } from "./styles/GlobalStyle";
-import { AppShell } from "./styles/AppShell";
+import { StyledAppShell, MainContent, PageContent } from "./styles/AppStyles";
 import PriceAlertToasts from "./components/Alerts/PriceAlertToasts";
-import { MainContent, PageContent } from "./components/styles";
 
-export default function App() {
+const App = () => {
   const navigate = useNavigate();
   const [ticketSymbol, setTicketSymbol] = useState<string | null>(null);
 
@@ -34,7 +33,7 @@ export default function App() {
   return (
     <>
       <GlobalStyle />
-      <AppShell>
+      <StyledAppShell>
         <Sidebar />
         <MainContent>
           <Header />
@@ -43,17 +42,17 @@ export default function App() {
           </PageContent>
         </MainContent>
         <PriceAlertToasts />
-        {ticketSymbol && (
-          <TradingTicket
-            symbol={ticketSymbol}
-            onClose={() => setTicketSymbol(null)}
-            onSuccess={(order) => {
-              setTicketSymbol(null);
-              navigate(ROUTE_PATHS.orderConfirmation, { state: { order } });
-            }}
-          />
-        )}
-      </AppShell>
+        <TradingTicket
+          symbol={ticketSymbol}
+          onClose={() => setTicketSymbol(null)}
+          onSuccess={(order) => {
+            setTicketSymbol(null);
+            navigate(ROUTE_PATHS.orderConfirmation, { state: { order } });
+          }}
+        />
+      </StyledAppShell>
     </>
   );
-}
+};
+
+export default App;

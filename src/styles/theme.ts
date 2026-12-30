@@ -1,5 +1,10 @@
+import { theme as antdTheme, type ThemeConfig } from "antd";
+
+export const appFontFamily = '"DM Sans", sans-serif';
+
 /** Central design tokens. Update colors here to restyle the whole application. */
 export const theme = {
+  fontFamily: appFontFamily,
   color: {
     background: "#0b1220",
     surface: "#111b2b",
@@ -37,3 +42,28 @@ export const theme = {
 } as const;
 
 export type AppTheme = typeof theme;
+
+export const antdThemeConfig: ThemeConfig = {
+  algorithm: antdTheme.darkAlgorithm,
+  token: {
+    colorPrimary: theme.color.accentStrong,
+    colorPrimaryHover: theme.color.accentHover,
+    colorSuccess: theme.color.positive,
+    colorError: theme.color.negative,
+    colorBgBase: theme.color.background,
+    colorBgLayout: theme.color.background,
+    colorBgContainer: theme.color.surface,
+    colorBgElevated: theme.color.surfaceRaised,
+    colorBgMask: theme.color.overlay,
+    colorFillAlter: theme.color.surfaceInset,
+    colorFillSecondary: theme.color.surfaceHover,
+    colorText: theme.color.text,
+    colorTextSecondary: theme.color.textSecondary,
+    colorTextTertiary: theme.color.textMuted,
+    colorBorder: theme.color.borderStrong,
+    colorBorderSecondary: theme.color.border,
+    borderRadius: 6,
+    fontFamily: theme.fontFamily,
+    fontFamilyCode: theme.fontFamily,
+  },
+};

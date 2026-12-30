@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from "react";
+import { Button, Select, Typography } from "antd";
 import { ArrowUpDown, BriefcaseBusiness } from "lucide-react";
 import { useMarketStore } from "../../store/marketStore";
 import { usePortfolioStore } from "../../store/portfolioStore";
@@ -25,7 +26,6 @@ import {
   HoldingsSummaryCard,
   HoldingsSummaryGrid,
   HoldingsToolbar,
-  SortDirectionButton,
 } from "./styles";
 
 type SortKey = "pnl" | "symbol" | "value";
@@ -50,24 +50,25 @@ const HoldingRow = memo(function HoldingRow({
 
   return (
     <HoldingLiveRow
-      type="button"
+      type="text"
+      block
       onClick={() => onTrade(holding.symbol)}
       aria-label={`Trade ${holding.symbol}. Profit and loss ${signed(pnl)}. Current value ${money(currentValue)}.`}
     >
       <HoldingInstrument>
-        <strong>{holding.symbol}</strong>
-        <small>
+        <Typography.Text strong>{holding.symbol}</Typography.Text>
+        <Typography.Text type="secondary">
           {holding.quantity} shares · Avg. {money(holding.averagePricePaise)}
-        </small>
+        </Typography.Text>
       </HoldingInstrument>
       <HoldingNumber>{money(lastPrice)}</HoldingNumber>
       <HoldingNumber>{money(currentValue)}</HoldingNumber>
       <HoldingPnl $positive={pnl >= 0}>
-        <strong>{signed(pnl)}</strong>
-        <small>
+        <Typography.Text strong>{signed(pnl)}</Typography.Text>
+        <Typography.Text>
           {pnl >= 0 ? "+" : ""}
           {pnlPercent.toFixed(2)}%
-        </small>
+        </Typography.Text>
       </HoldingPnl>
       <HoldingTradeHint>Trade →</HoldingTradeHint>
     </HoldingLiveRow>
@@ -128,11 +129,11 @@ const HoldingsPortfolio = ({
           <EmptyIcon>
             <BriefcaseBusiness size={24} />
           </EmptyIcon>
-          <h3>No holdings yet</h3>
-          <p>
+          <Typography.Title level={5}>No holdings yet</Typography.Title>
+          <Typography.Paragraph type="secondary">
             Buy a stock from your watchlist or the live market to see your
             portfolio here.
-          </p>
+          </Typography.Paragraph>
         </EmptyState>
       </HoldingsEmptyPanel>
     );
@@ -142,18 +143,24 @@ const HoldingsPortfolio = ({
     <>
       <HoldingsSummaryGrid>
         <HoldingsSummaryCard>
-          <span>Total invested</span>
-          <strong>{money(totals.invested)}</strong>
-          <small>Cost basis of open positions</small>
+          <Typography.Text type="secondary">Total invested</Typography.Text>
+          <Typography.Title level={4}>
+            {money(totals.invested)}
+          </Typography.Title>
+          <Typography.Text type="secondary">
+            Cost basis of open positions
+          </Typography.Text>
         </HoldingsSummaryCard>
         <HoldingsSummaryCard>
-          <span>Current value</span>
-          <strong>{money(totals.current)}</strong>
-          <small>Based on latest simulated prices</small>
+          <Typography.Text type="secondary">Current value</Typography.Text>
+          <Typography.Title level={4}>{money(totals.current)}</Typography.Title>
+          <Typography.Text type="secondary">
+            Based on latest simulated prices
+          </Typography.Text>
         </HoldingsSummaryCard>
         <HoldingsSummaryCard>
-          <span>Total P&amp;L</span>
-          <PerformanceValue $positive={pnl >= 0}>
+          <Typography.Text type="secondary">Total P&amp;L</Typography.Text>
+          <PerformanceValue level={4} $positive={pnl >= 0}>
             {signed(pnl)}
           </PerformanceValue>
           <PerformanceText $positive={pnl >= 0}>
@@ -165,43 +172,43 @@ const HoldingsPortfolio = ({
       <HoldingsPanel>
         <HoldingsToolbar>
           <div>
-            <strong>Open positions</strong>
+            <Typography.Text strong>Open positions</Typography.Text>
             <span>
               {positions.length} {positions.length === 1 ? "stock" : "stocks"}
             </span>
           </div>
-          <label>
-            Sort by
-            <select
+          <div>
+            <Typography.Text type="secondary">Sort by</Typography.Text>
+            <Select
+              aria-label="Sort holdings by"
               value={sortKey}
-              onChange={(event) => {
-                setSortKey(event.target.value as SortKey);
-                setSortDirection(
-                  event.target.value === "symbol" ? "asc" : "desc",
-                );
+              options={[
+                { value: "pnl", label: "P&L" },
+                { value: "symbol", label: "Symbol" },
+                { value: "value", label: "Current value" },
+              ]}
+              onChange={(value: SortKey) => {
+                setSortKey(value);
+                setSortDirection(value === "symbol" ? "asc" : "desc");
               }}
-            >
-              <option value="pnl">P&amp;L</option>
-              <option value="symbol">Symbol</option>
-              <option value="value">Current value</option>
-            </select>
-            <SortDirectionButton
+            />
+            <Button
+              type="default"
+              icon={<ArrowUpDown size={15} />}
               onClick={() =>
                 setSortDirection((direction) =>
                   direction === "desc" ? "asc" : "desc",
                 )
               }
               aria-label={`Sort ${sortDirection === "desc" ? "ascending" : "descending"}`}
-            >
-              <ArrowUpDown size={15} />
-            </SortDirectionButton>
-          </label>
+            ></Button>
+          </div>
         </HoldingsToolbar>
         <HoldingsLiveHeader>
-          <span>INSTRUMENT</span>
-          <span>LAST PRICE</span>
-          <span>CURRENT VALUE</span>
-          <span>UNREALIZED P&amp;L</span>
+          <Typography.Text type="secondary">INSTRUMENT</Typography.Text>
+          <Typography.Text type="secondary">LAST PRICE</Typography.Text>
+          <Typography.Text type="secondary">CURRENT VALUE</Typography.Text>
+          <Typography.Text type="secondary">UNREALIZED P&amp;L</Typography.Text>
           <span />
         </HoldingsLiveHeader>
         <div>
@@ -214,13 +221,15 @@ const HoldingsPortfolio = ({
           ))}
         </div>
         <HoldingsFooter>
-          <span>
+          <Typography.Text type="secondary">
             <StatusDot /> Live simulated prices
-          </span>
-          <span>Select a position to open its Buy/Sell ticket</span>
+          </Typography.Text>
+          <Typography.Text type="secondary">
+            Select a position to open its Buy/Sell ticket
+          </Typography.Text>
         </HoldingsFooter>
       </HoldingsPanel>
-      <Disclaimer>
+      <Disclaimer type="secondary">
         P&amp;L is unrealized and excludes fees, taxes and slippage. Market data
         is simulated for demonstration purposes only.
       </Disclaimer>

@@ -5,6 +5,13 @@ export function formatPrice(paise: number): string {
   })}`;
 }
 
+export function parseTargetPrice(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return null;
+  const paise = Math.round(Number(trimmed) * 100);
+  return Number.isSafeInteger(paise) && paise > 0 ? paise : null;
+}
+
 export function calculateChange(
   lastPrice: number,
   previousClose: number,

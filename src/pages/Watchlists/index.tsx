@@ -1,21 +1,18 @@
 import { useState } from "react";
-import { Tabs } from "antd";
+import { Button, Space, Tabs, Tag } from "antd";
 import { Plus } from "lucide-react";
-import StockPicker from "../components/Dialogs/StockPicker";
-import WatchListContent from "../components/Watchlist/Content";
-import CreateWatchlistModal from "../components/Watchlist/CreateWatchlistModal";
-import Header from "../components/Watchlist/Header";
-import Summary from "../components/Watchlist/Summary";
-import { Disclaimer } from "../components/styles";
+import StockPicker from "../../components/Watchlist/StockPicker";
+import WatchListContent from "../../components/Watchlist/Content";
+import CreateWatchlistModal from "../../components/Watchlist/CreateWatchlistModal";
+import Header from "../../components/Watchlist/Header";
+import Summary from "../../components/Watchlist/Summary";
+import { Disclaimer } from "../../components/styles";
+import useWatchlistActions from "../../hooks/useWatchlistActions";
+import { useWatchlistStore } from "../../store/watchlistStore";
 import {
   WatchlistPanel,
-  WatchlistTabCount,
-  WatchlistTabLabel,
   WatchlistTabs,
-} from "../components/Watchlist/styles";
-import useWatchlistActions from "../hooks/useWatchlistActions";
-import { useWatchlistStore } from "../store/watchlistStore";
-import { IconButton } from "../styles/controls";
+} from "./styles";
 
 const WatchlistsPage = ({ onTrade }: { onTrade: (symbol: string) => void }) => {
   const watchlists = useWatchlistStore((state) => state.watchlists);
@@ -44,10 +41,10 @@ const WatchlistsPage = ({ onTrade }: { onTrade: (symbol: string) => void }) => {
             items={watchlists.map((list) => ({
               key: list.id,
               label: (
-                <WatchlistTabLabel>
+                <Space size={8}>
                   {list.name}
-                  <WatchlistTabCount>{list.stocks.length}</WatchlistTabCount>
-                </WatchlistTabLabel>
+                  <Tag>{list.stocks.length}</Tag>
+                </Space>
               ),
               children:
                 list.id === activeId ? (
@@ -59,13 +56,13 @@ const WatchlistsPage = ({ onTrade }: { onTrade: (symbol: string) => void }) => {
                 ) : null,
             }))}
             tabBarExtraContent={
-              <IconButton
+              <Button
+                type="default"
+                icon={<Plus size={17} />}
                 onClick={() => setNewListOpen(true)}
                 aria-label="Create watchlist"
                 title="Create watchlist"
-              >
-                <Plus size={17} />
-              </IconButton>
+              />
             }
           />
         </WatchlistTabs>

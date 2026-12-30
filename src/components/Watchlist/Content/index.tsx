@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dropdown } from "antd";
+import { Button, Dropdown, Input, Modal, Tag, Typography } from "antd";
 import {
   DndContext,
   KeyboardSensor,
@@ -15,16 +15,11 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { BarChart3, MoreHorizontal, Pencil, Plus, Trash2 } from "lucide-react";
-import { WatchlistRow } from "./Row";
-import {
-  IconButton,
-  PrimaryButton,
-  SecondaryButton,
-} from "../../styles/controls";
-import { Watchlist } from "../../types";
-import { useWatchlistStore } from "../../store/watchlistStore";
-import useWatchlistActions from "../../hooks/useWatchlistActions";
-import { StatusDot } from "../styles";
+import { WatchlistRow } from "../ListRow";
+import { Watchlist } from "../../../types";
+import { useWatchlistStore } from "../../../store/watchlistStore";
+import useWatchlistActions from "../../../hooks/useWatchlistActions";
+import { StatusDot } from "../../styles";
 import {
   StyledEmptyIcon,
   StyledEmptyStateCell,
@@ -34,7 +29,6 @@ import {
   StyledListTable,
   StyledTableScroll,
   StyledListTitle,
-  StyledTextAction,
   StyledToolbarActions,
   StyledWatchlistToolbar,
 } from "./styles";
@@ -81,27 +75,36 @@ const WatchListContent = ({
                 saveRename();
               }}
             >
-              <input
+              <Input
                 autoFocus
+                maxLength={40}
                 value={nameDraft}
                 onChange={(e) => setNameDraft(e.target.value)}
-                onBlur={saveRename}
                 aria-label="Watchlist name"
               />
-              <StyledTextAction type="submit">Save</StyledTextAction>
+              <Button type="link" htmlType="submit">
+                Save
+              </Button>
+              <Button
+                type="text"
+                htmlType="button"
+                onClick={() => setEditing(false)}
+              >
+                Cancel
+              </Button>
             </form>
           ) : (
             <>
-              <h2>{list.name}</h2>
-              <span>{list.stocks.length} instruments</span>
+              <Typography.Title level={5}>{list.name}</Typography.Title>
+              <Tag>{list.stocks.length} instruments</Tag>
             </>
           )}
         </StyledListTitle>
         <StyledToolbarActions>
           {list.stocks.length ? (
-            <SecondaryButton onClick={() => openStocksList()}>
+            <Button type="default" onClick={() => openStocksList()}>
               <Plus size={16} /> Add stocks
-            </SecondaryButton>
+            </Button>
           ) : null}
           <Dropdown
             trigger={["click"]}
@@ -127,49 +130,61 @@ const WatchListContent = ({
                   setNameDraft(list.name);
                   setEditing(true);
                 }
-                if (
-                  key === "delete" &&
-                  window.confirm(`Delete "${list.name}"?`)
-                ) {
-                  actions.deleteWatchlist(list.id);
+                if (key === "delete") {
+                  Modal.confirm({
+                    title: "Delete watchlist?",
+                    content: `Delete "${list.name}"?`,
+                    okText: "Delete",
+                    okButtonProps: { danger: true },
+                    onOk: () => actions.deleteWatchlist(list.id),
+                  });
                 }
               },
             }}
           >
-            <IconButton aria-label="Watchlist options">
-              <MoreHorizontal />
-            </IconButton>
+            <Button
+              type="default"
+              icon={<MoreHorizontal />}
+              aria-label="Watchlist options"
+              title="Watchlist options"
+            />
           </Dropdown>
         </StyledToolbarActions>
       </StyledWatchlistToolbar>
       {list.stocks.length ? (
-        <StyledTableScroll>
-          <StyledListTable>
-            <colgroup>
-              <col style={{ width: "38px" }} />
-              <col style={{ width: "34%" }} />
-              <col style={{ width: "22%" }} />
-              <col style={{ width: "25%" }} />
-              <col style={{ width: "42px" }} />
-            </colgroup>
-            <thead>
-              <StyledListHeader>
-                <th aria-label="Reorder" />
-                <th scope="col">INSTRUMENT</th>
-                <th scope="col">LAST PRICE</th>
-                <th scope="col">CHANGE / CHANGE %</th>
-                <th aria-label="Remove" />
-              </StyledListHeader>
-            </thead>
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={list.stocks}
-                strategy={verticalListSortingStrategy}
-              >
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={list.stocks}
+            strategy={verticalListSortingStrategy}
+          >
+            <StyledTableScroll>
+              <StyledListTable>
+                <colgroup>
+                  <col style={{ width: "38px" }} />
+                  <col style={{ width: "34%" }} />
+                  <col style={{ width: "22%" }} />
+                  <col style={{ width: "25%" }} />
+                  <col style={{ width: "42px" }} />
+                </colgroup>
+                <thead>
+                  <StyledListHeader>
+                    <th aria-label="Reorder" />
+                    <th scope="col">
+                      <Typography.Text>INSTRUMENT</Typography.Text>
+                    </th>
+                    <th scope="col">
+                      <Typography.Text>LAST PRICE</Typography.Text>
+                    </th>
+                    <th scope="col">
+                      <Typography.Text>CHANGE / CHANGE %</Typography.Text>
+                    </th>
+                    <th aria-label="Remove" />
+                  </StyledListHeader>
+                </thead>
                 <tbody>
                   {list.stocks.map((symbol) => (
                     <WatchlistRow
@@ -180,32 +195,36 @@ const WatchListContent = ({
                     />
                   ))}
                 </tbody>
-              </SortableContext>
-            </DndContext>
-            <tfoot>
-              <StyledListFooter>
-                <td colSpan={5}>
-                  <StyledListFooterContent>
-                    <span>
-                      <StatusDot /> Prices updating automatically
-                    </span>
-                    <span>Drag rows to reorder · Select a row to trade</span>
-                  </StyledListFooterContent>
-                </td>
-              </StyledListFooter>
-            </tfoot>
-          </StyledListTable>
-        </StyledTableScroll>
+                <tfoot>
+                  <StyledListFooter>
+                    <td colSpan={5}>
+                      <StyledListFooterContent>
+                        <Typography.Text type="secondary">
+                          <StatusDot /> Prices updating automatically
+                        </Typography.Text>
+                        <Typography.Text type="secondary">
+                          Drag rows to reorder · Select a row to trade
+                        </Typography.Text>
+                      </StyledListFooterContent>
+                    </td>
+                  </StyledListFooter>
+                </tfoot>
+              </StyledListTable>
+            </StyledTableScroll>
+          </SortableContext>
+        </DndContext>
       ) : (
         <StyledEmptyStateCell>
           <StyledEmptyIcon>
             <BarChart3 size={24} />
           </StyledEmptyIcon>
-          <h3>Your watchlist is empty</h3>
-          <p>Add stocks to start tracking their live simulated prices.</p>
-          <PrimaryButton onClick={() => openStocksList()}>
+          <Typography.Title level={5}>Your watchlist is empty</Typography.Title>
+          <Typography.Paragraph type="secondary">
+            Add stocks to start tracking their live simulated prices.
+          </Typography.Paragraph>
+          <Button type="primary" onClick={() => openStocksList()}>
             <Plus size={16} /> Add your first stock
-          </PrimaryButton>
+          </Button>
         </StyledEmptyStateCell>
       )}
     </>

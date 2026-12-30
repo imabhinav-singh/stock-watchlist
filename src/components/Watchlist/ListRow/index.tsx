@@ -1,21 +1,21 @@
-import { memo } from "react";
+import { KeyboardEvent, memo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Typography } from "antd";
 import { GripVertical, X } from "lucide-react";
-import { STOCK_BY_SYMBOL } from "../../constants/stocks";
-import { useMarketStore } from "../../store/marketStore";
+import { STOCK_BY_SYMBOL } from "../../../constants/stocks";
+import { useMarketStore } from "../../../store/marketStore";
 import {
   calculateChange,
   calculateChangePercent,
   formatChange,
   formatPercent,
   formatPrice,
-} from "../../utils";
+} from "../../../utils";
+import { StyledInstrumentIdentity } from "../styles";
 import {
   StyledDragHandle,
-  StyledInstrumentIdentity,
   StyledListRow,
-  StyledMobileLabel,
   StyledMovement,
   StyledPriceFlash,
   StyledQuoteCell,
@@ -57,7 +57,7 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
       role="button"
       tabIndex={0}
       onClick={() => onSelect(symbol)}
-      onKeyDown={(event) => {
+      onKeyDown={(event: KeyboardEvent<HTMLTableRowElement>) => {
         if (event.target !== event.currentTarget) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
@@ -68,18 +68,19 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
     >
       <td>
         <StyledDragHandle
+          type="text"
+          size="small"
+          icon={<GripVertical size={17} />}
           aria-label={`Reorder ${symbol}`}
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
-        >
-          <GripVertical size={17} />
-        </StyledDragHandle>
+        />
       </td>
       <td>
         <StyledInstrumentIdentity>
-          <strong>{symbol}</strong>
-          <span>{stock.name}</span>
+          <Typography.Text strong>{symbol}</Typography.Text>
+          <Typography.Text type="secondary">{stock.name}</Typography.Text>
         </StyledInstrumentIdentity>
       </td>
       <td>
@@ -90,7 +91,6 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
           >
             {formatPrice(quote.lastPrice)}
           </StyledPriceFlash>
-          <StyledMobileLabel>Last price</StyledMobileLabel>
         </StyledQuoteCell>
       </td>
       <td>
@@ -112,15 +112,17 @@ function WatchlistRowComponent({ symbol, onSelect, onRemove }: Props) {
       </td>
       <td>
         <StyledRemoveButton
+          type="text"
+          icon={<X size={16} />}
+          size="small"
+          danger
           aria-label={`Remove ${symbol}`}
           title={`Remove ${symbol}`}
           onClick={(event) => {
             event.stopPropagation();
             onRemove(symbol);
           }}
-        >
-          <X size={16} />
-        </StyledRemoveButton>
+        />
       </td>
     </StyledListRow>
   );

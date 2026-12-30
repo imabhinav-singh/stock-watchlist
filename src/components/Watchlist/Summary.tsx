@@ -1,13 +1,10 @@
 import { Activity, TrendingUp, Wallet } from "lucide-react";
+import { Typography } from "antd";
 import { STOCKS } from "../../constants/stocks";
 import { useMarketStore } from "../../store/marketStore";
 import { Watchlist } from "../../types";
-import {
-  PerformanceValue,
-  SummaryCard,
-  SummaryGrid,
-  SummaryIcon,
-} from "../styles";
+import { PerformanceValue, SummaryCard, SummaryGrid } from "../styles";
+import { SummaryIcon } from "./styles";
 
 const MarketSummary = () => {
   const quotes = useMarketStore((state) => state.quotes);
@@ -22,23 +19,27 @@ const MarketSummary = () => {
         <SummaryIcon>
           <TrendingUp size={18} />
         </SummaryIcon>
-        <span>Advancing stocks</span>
-        <PerformanceValue $positive>
+        <Typography.Text type="secondary">Advancing stocks</Typography.Text>
+        <PerformanceValue level={3} $positive>
           {gainers}
-          <small> / {STOCKS.length}</small>
+          <Typography.Text type="secondary"> / {STOCKS.length}</Typography.Text>
         </PerformanceValue>
-        <p>Compared with previous close</p>
+        <Typography.Text type="secondary">
+          Compared with previous close
+        </Typography.Text>
       </SummaryCard>
       <SummaryCard>
         <SummaryIcon>
           <Activity size={18} />
         </SummaryIcon>
-        <span>Declining stocks</span>
-        <PerformanceValue $positive={false}>
+        <Typography.Text type="secondary">Declining stocks</Typography.Text>
+        <PerformanceValue level={3} $positive={false}>
           {losers}
-          <small> / {STOCKS.length}</small>
+          <Typography.Text type="secondary"> / {STOCKS.length}</Typography.Text>
         </PerformanceValue>
-        <p>Compared with previous close</p>
+        <Typography.Text type="secondary">
+          Compared with previous close
+        </Typography.Text>
       </SummaryCard>
     </>
   );
@@ -51,12 +52,12 @@ const Summary = ({ watchlists }: { watchlists: Watchlist[] }) => {
         <SummaryIcon>
           <Wallet size={18} />
         </SummaryIcon>
-        <span>Tracked instruments</span>
-        <strong>
+        <Typography.Text type="secondary">Tracked instruments</Typography.Text>
+        <Typography.Text strong>
           {new Set(watchlists.flatMap((w) => w.stocks)).size}
-          <small> / {STOCKS.length}</small>
-        </strong>
-        <p>Across all watchlists</p>
+          <Typography.Text type="secondary"> / {STOCKS.length}</Typography.Text>
+        </Typography.Text>
+        <Typography.Text type="secondary">Across all watchlists</Typography.Text>
       </SummaryCard>
       <MarketSummary />
     </SummaryGrid>

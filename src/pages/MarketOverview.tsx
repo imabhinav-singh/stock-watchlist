@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { Avatar, Typography } from "antd";
 import { Activity, ArrowDownRight, ArrowUpRight, Radio } from "lucide-react";
 import { STOCKS, STOCK_BY_SYMBOL } from "../constants/stocks";
 import { useMarketStore } from "../store/marketStore";
@@ -32,7 +33,6 @@ import {
   MarketTableScroll,
   MarketUpdated,
   PriceFlash,
-  SymbolAvatar,
 } from "../components/Market/StyledComponents";
 import { Eyebrow, StatusDot } from "../components/styles";
 
@@ -53,10 +53,10 @@ const LivePriceRow = memo(function LivePriceRow({
     <MarketDataRow>
       <td>
         <MarketSymbol>
-          <SymbolAvatar>{symbol.slice(0, 2)}</SymbolAvatar>
+          <Avatar>{symbol.slice(0, 2)}</Avatar>
           <div>
-            <strong>{symbol}</strong>
-            <small>{stock.name}</small>
+            <Typography.Text strong>{symbol}</Typography.Text>
+            <Typography.Text type="secondary">{stock.name}</Typography.Text>
           </div>
         </MarketSymbol>
       </td>
@@ -115,42 +115,44 @@ const MarketOverview = () => {
       <MarketPageHeading>
         <div>
           <Eyebrow>MARKET WATCH</Eyebrow>
-          <h1>Live market</h1>
-          <p>Follow simulated price movements across your tracked universe.</p>
+          <Typography.Title level={1}>Live market</Typography.Title>
+          <Typography.Paragraph type="secondary">
+            Follow simulated price movements across your tracked universe.
+          </Typography.Paragraph>
         </div>
         <FeedIndicator>
           <StatusDot />
           <div>
-            <strong>Feed running</strong>
-            <small>{feedRate} ticks / second</small>
+            <Typography.Text strong>Feed running</Typography.Text>
+            <Typography.Text type="secondary">{feedRate} ticks / second</Typography.Text>
           </div>
           <Radio size={17} />
         </FeedIndicator>
       </MarketPageHeading>
       <MarketStats>
         <MarketStatCard>
-          <span>
+          <Typography.Text type="secondary">
             <Activity size={15} /> Instruments
-          </span>
-          <strong>10</strong>
-          <small>Full market universe</small>
+          </Typography.Text>
+          <Typography.Title level={4}>10</Typography.Title>
+          <Typography.Text type="secondary">Full market universe</Typography.Text>
         </MarketStatCard>
         <MarketStatCard>
-          <span>
+          <Typography.Text type="secondary">
             <Radio size={15} /> Update cadence
-          </span>
-          <strong>
+          </Typography.Text>
+          <Typography.Title level={4}>
             {feedRate}
-            <small> tps</small>
-          </strong>
-          <small>One quote per tick</small>
+            <Typography.Text type="secondary"> tps</Typography.Text>
+          </Typography.Title>
+          <Typography.Text type="secondary">One quote per tick</Typography.Text>
         </MarketStatCard>
         <MarketStatCard>
-          <span>
+          <Typography.Text type="secondary">
             <ArrowUpRight size={15} /> Price precision
-          </span>
-          <strong>₹0.01</strong>
-          <small>Integer paise internally</small>
+          </Typography.Text>
+          <Typography.Title level={4}>₹0.01</Typography.Title>
+          <Typography.Text type="secondary">Integer paise internally</Typography.Text>
         </MarketStatCard>
       </MarketStats>
       <MarketTableScroll>
@@ -180,10 +182,10 @@ const MarketOverview = () => {
             <MarketFooter>
               <td colSpan={5}>
                 <div>
-                  <span>
+                  <Typography.Text type="secondary">
                     <StatusDot /> Streaming simulated quotes
-                  </span>
-                  <span>Prices are illustrative, not exchange data.</span>
+                  </Typography.Text>
+                  <Typography.Text type="secondary">Prices are illustrative, not exchange data.</Typography.Text>
                 </div>
               </td>
             </MarketFooter>
@@ -191,13 +193,13 @@ const MarketOverview = () => {
         </MarketTable>
       </MarketTableScroll>
       <MarketNote>
-        <strong>How the simulation works</strong>
-        <p>
+        <Typography.Text strong>How the simulation works</Typography.Text>
+        <Typography.Paragraph type="secondary">
           The feed emits 60 ticks per second across the 10-stock universe. Each
           tick changes one symbol, in round-robin order, with a randomized
           movement between 0.01% and 0.08%. Only that symbol's quote subscriber
           receives a new quote object.
-        </p>
+        </Typography.Paragraph>
       </MarketNote>
     </MarketPageRoot>
   );

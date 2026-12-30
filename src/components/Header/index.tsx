@@ -1,13 +1,8 @@
+import { Avatar, Breadcrumb } from "antd";
 import { useLocation } from "react-router-dom";
-import { ROUTE_TITLES } from "../routes/paths";
-import {
-  AppHeader,
-  Breadcrumb,
-  HeaderActions,
-  HeaderAvatar,
-  MarketPill,
-  StatusDot,
-} from "./styles";
+import { ROUTE_TITLES } from "../../routes/paths";
+import { AppHeader, HeaderActions, MarketPill } from "./styles";
+import { StatusDot } from "../styles";
 
 const Header = () => {
   const { pathname } = useLocation();
@@ -15,14 +10,12 @@ const Header = () => {
 
   return (
     <AppHeader>
-      <Breadcrumb>
-        Workspace <span>/</span> <strong>{currentTitle}</strong>
-      </Breadcrumb>
+      <Breadcrumb items={[{ title: "Workspace" }, { title: currentTitle }]} />
       <HeaderActions>
         <MarketPill>
           <StatusDot /> Market simulation
         </MarketPill>
-        <HeaderAvatar>A</HeaderAvatar>
+        <Avatar>A</Avatar>
       </HeaderActions>
     </AppHeader>
   );
